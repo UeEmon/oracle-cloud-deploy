@@ -41,6 +41,8 @@ services:
       NODE_ENV: production
       NINEGAGE_DATA_DIR: /data
       PAPERCRAFT_URL: http://papercraft:8086
+      # The generator's public page that "紙で作る" opens in the user's browser (only /s/ and /health are public, caddy/Caddyfile).
+      PAPERCRAFT_PUBLIC_URL: "https://papercraft.${NINEGAGE_DOMAIN:?set NINEGAGE_DOMAIN in .env}"
       # The terminal. Fixed here so the login handoff only ever returns there.
       SENROLAB_TERMINAL_URL: "https://terminal.${NINEGAGE_DOMAIN:?set NINEGAGE_DOMAIN in .env}"
       # The platform (editor) and the top page (login, sign-up, account) of the same app, and the cookie domain that shares
@@ -76,7 +78,9 @@ services:
     mem_limit: 512m
     cpus: 0.25
 
-  # The papercraft generator: no host port, no internet entrance. Only nine-gage shares its network.
+  # The papercraft generator (its own system, UeEmon/ai-paper-modelar): no host port. Production hands objects over on the
+  # internal papercraft network (POST /v1/handoffs with the token); Caddy reaches it on papercraft-edge and passes only the
+  # hand-off pages (/s/) and /health to the internet as papercraft.<NINEGAGE_DOMAIN>.
   papercraft:
     image: ghcr.io/ueemon/ai-paper-modelar:${PAPERCRAFT_TAG:-stable}
     expose:
@@ -90,6 +94,7 @@ services:
       - /tmp:size=16m
     networks:
       - papercraft
+      - papercraft-edge
     mem_limit: 512m
     cpus: 0.75
     pids_limit: 64
@@ -161,10 +166,12 @@ services:
       - prod-edge
       - staging-edge
       - terminal-edge
+      - papercraft-edge
     depends_on:
       - nine-gage
       - nine-gage-staging
       - terminal
+      - papercraft
     restart: unless-stopped
     mem_limit: 256m
     security_opt:
@@ -180,6 +187,7 @@ networks:
   staging-edge:
   papercraft:
   terminal-edge:
+  papercraft-edge:
 
 volumes:
   ninegage-data:
