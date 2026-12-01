@@ -31,8 +31,9 @@ case "$(py "print('' if 'build' in s['papercraft'] else s['papercraft'].get('ima
 	*) fail "papercraft must run ghcr.io/ueemon/ai-paper-modelar:<tag> without build" ;;
 esac
 [ "$(py "print(len(s['papercraft'].get('ports') or []))")" = 0 ] || fail "papercraft must not publish host ports"
-[ "$(nets papercraft)" = papercraft ] || fail "papercraft must be on its own network only, got '$(nets papercraft)'"
-[ "$(nets https-proxy | tr ' ' '\n' | grep -c '^papercraft$' || true)" = 0 ] || fail "Caddy must not join the papercraft network"
+[ "$(nets papercraft)" = "papercraft papercraft-edge" ] || fail "papercraft must be on papercraft and papercraft-edge only, got '$(nets papercraft)'"
+[ "$(nets https-proxy | tr ' ' '\n' | grep -c '^papercraft$' || true)" = 0 ] || fail "Caddy must not join the internal papercraft network"
+[ "$(nets https-proxy | tr ' ' '\n' | grep -c '^papercraft-edge$' || true)" = 1 ] || fail "Caddy must be on papercraft-edge to reach the generator's public pages"
 [ "$(py "a=s['papercraft']['environment'].get('PAPERCRAFT_API_TOKEN','');b=s['nine-gage']['environment'].get('PAPERCRAFT_API_TOKEN','');print(1 if len(a)>=32 and a==b else 0)")" = 1 ] \
 	|| fail "env/papercraft.env needs a PAPERCRAFT_API_TOKEN of 32+ characters, the same for both (bin/init-secrets.sh)"
 [ "$(py "print(s['nine-gage']['environment'].get('PAPERCRAFT_URL',''))")" = http://papercraft:8086 ] || fail "nine-gage PAPERCRAFT_URL must be http://papercraft:8086"
@@ -50,6 +51,9 @@ esac
 domain=$(py "print(s['https-proxy']['environment']['NINEGAGE_DOMAIN'])")
 [ "$(py "print(s['terminal']['environment'].get('SENROLAB_URL',''))")" = "https://platform.$domain" ] || fail "terminal SENROLAB_URL must be https://platform.<NINEGAGE_DOMAIN>"
 [ "$(py "print(s['nine-gage']['environment'].get('SENROLAB_TERMINAL_URL',''))")" = "https://terminal.$domain" ] || fail "nine-gage SENROLAB_TERMINAL_URL must be https://terminal.<NINEGAGE_DOMAIN>"
+[ "$(py "print(s['nine-gage']['environment'].get('PAPERCRAFT_PUBLIC_URL',''))")" = "https://papercraft.$domain" ] || fail "nine-gage PAPERCRAFT_PUBLIC_URL must be https://papercraft.<NINEGAGE_DOMAIN>"
+grep -q '^papercraft\.{\$NINEGAGE_DOMAIN}' caddy/Caddyfile && grep -q '@papercraft_public path /s/\* /health' caddy/Caddyfile \
+	|| fail "caddy/Caddyfile must publish only /s/* and /health of the papercraft generator"
 [ "$(py "print(s['nine-gage-staging']['environment'].get('SENROLAB_TERMINAL_SECRET',''))")" = "" ] || fail "staging must not hold the terminal's handoff key"
 [ "$(nets https-proxy | tr ' ' '\n' | grep -c '^terminal-edge$' || true)" = 1 ] || fail "Caddy must be on terminal-edge to reach the terminal"
 # Caddy's staging password (docker compose config prints each $ as $$).

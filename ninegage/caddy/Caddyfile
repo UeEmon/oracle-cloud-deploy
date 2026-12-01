@@ -73,6 +73,36 @@ terminal.{$NINEGAGE_DOMAIN} {
 	reverse_proxy terminal:3100
 }
 
+# The papercraft generator (its own system, UeEmon/ai-paper-modelar). "紙で作る" in production hands an object over
+# internally and opens /s/<id> here. Only the hand-off pages and /health go out; the generator's own screens and its
+# /v1/ API (token) stay inside. The page sets its own stricter CSP; these headers add the rest.
+papercraft.{$NINEGAGE_DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+		X-Robots-Tag "noindex, nofollow"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		-Server
+	}
+	request_body {
+		max_size 1KB
+	}
+	@papercraft_public path /s/* /health
+	handle @papercraft_public {
+		@read method GET HEAD
+		handle @read {
+			reverse_proxy papercraft:8086
+		}
+		respond 405
+	}
+	handle {
+		redir https://www.{$NINEGAGE_DOMAIN}/ 302
+	}
+}
+
 # The old address from before the rename (share → terminal, 2026-11-24): keep old links working.
 share.{$NINEGAGE_DOMAIN} {
 	import ninegage_headers "'self'"

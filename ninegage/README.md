@@ -8,8 +8,9 @@ Nine-Gage（UeEmon/Nine-Gage-Systems）を、CHUCKなどと別のVMで動かす�
 | 本番のプラットフォーム（エディタ。最新のリリース `v*` = イメージ `:stable`） | `https://platform.<NINEGAGE_DOMAIN>` | トップページでログイン |
 | ステージング（mainの最新 = `:main`） | `https://staging.<NINEGAGE_DOMAIN>` | Caddyのパスワード（`env/staging-auth.env`、ユーザー名 `staging`）と、ステージング自身のログイン |
 | ターミナル（レイアウトの共有。最新のリリース = `ghcr.io/ueemon/nine-gage-terminal:stable`） | `https://terminal.<NINEGAGE_DOMAIN>` | 見るのはだれでも。投稿は本番の SenroLab のアカウント（本番がログインを確かめて渡す） |
+| ペーパークラフト（「紙で作ろう」ページ。`ghcr.io/ueemon/ai-paper-modelar:stable`） | `https://papercraft.<NINEGAGE_DOMAIN>/s/<id>` | なし（本番の「紙で作る」が作る推測できないURLだけ。公開は `/s/` と `/health` だけ） |
 
-`NINEGAGE_DOMAIN` は `senrolab.com`（2026-11-25から。DNSはCloudflareで、`senrolab.com`・`www`・`platform`・`staging`・`terminal`・`share` のAレコードがこのVMの予約済み公開IPを指す。プロキシはせず「DNSのみ」）。トップページ（`www.`）とプラットフォーム（`platform.`）は同じ本番コンテナで、アプリが Host で振り分け、ログインの Cookie を `NINEGAGE_DOMAIN` 全体で共有します（`NINEGAGE_HOME_URL`・`NINEGAGE_PUBLIC_URL`・`NINEGAGE_COOKIE_DOMAIN`、`compose.yaml`）。ドメインそのもの（`senrolab.com`）は、`/` をトップページへ、ほかのパスをプラットフォームへ転送します（2026-11-25までのエディタのアドレス）。それまでの `138-3-216-172.sslip.io`（と `staging.`・`terminal.`・`share.`）は、Caddyが新しいドメインへ転送します（`caddy/Caddyfile` の最後）。ドメインを変えるときは、DNSのAレコードをこのVMに向けてから `.env` の `NINEGAGE_DOMAIN` を変えて `bin/up.sh` します。
+`NINEGAGE_DOMAIN` は `senrolab.com`（2026-11-25から。DNSはCloudflareで、`senrolab.com`・`www`・`platform`・`staging`・`terminal`・`share`・`papercraft` のAレコードがこのVMの予約済み公開IPを指す。プロキシはせず「DNSのみ」）。トップページ（`www.`）とプラットフォーム（`platform.`）は同じ本番コンテナで、アプリが Host で振り分け、ログインの Cookie を `NINEGAGE_DOMAIN` 全体で共有します（`NINEGAGE_HOME_URL`・`NINEGAGE_PUBLIC_URL`・`NINEGAGE_COOKIE_DOMAIN`、`compose.yaml`）。ドメインそのもの（`senrolab.com`）は、`/` をトップページへ、ほかのパスをプラットフォームへ転送します（2026-11-25までのエディタのアドレス）。それまでの `138-3-216-172.sslip.io`（と `staging.`・`terminal.`・`share.`）は、Caddyが新しいドメインへ転送します（`caddy/Caddyfile` の最後）。ドメインを変えるときは、DNSのAレコードをこのVMに向けてから `.env` の `NINEGAGE_DOMAIN` を変えて `bin/up.sh` します。
 
 ## 分離のしかた
 
@@ -114,13 +115,19 @@ Nine-Gage-Systemsのリポジトリ変数 `NINEGAGE_HEALTH_URL` に `https://<NI
 
 ## ペーパークラフトジェネレーター
 
-「再現してみた」の仮オブジェクトを展開図にするジェネレーター（UeEmon/ai-paper-modelar）は、2026-11-16にVM `papercraft-1` からこのVMの別コンテナ `papercraft` へ移しました。イメージはCIの `ghcr.io/ueemon/ai-paper-modelar:stable`（`.env` の `PAPERCRAFT_TAG` で戻せる）で、メモリ512MB・0.75 CPUに制限しています。
+ストラクチャは SenroLab（バーチャル）では正確に再現し、本物のレイアウトではペーパークラフトで再現します。展開図を作るのは SenroLab ではなく、別のシステムのジェネレーター（UeEmon/ai-paper-modelar）です。2026-11-16にVM `papercraft-1` からこのVMの別コンテナ `papercraft` へ移し、2026-12-01から「紙で作ろう」ページを `https://papercraft.<NINEGAGE_DOMAIN>` で公開しています。イメージはCIの `ghcr.io/ueemon/ai-paper-modelar:stable`（`.env` の `PAPERCRAFT_TAG` で戻せる）で、メモリ512MB・0.75 CPUに制限しています。
 
-- ホストのポートは開けず、インターネットからもCaddyからも届きません。専用のDockerネットワーク `papercraft` を本番の `nine-gage` とだけ共有し、ステージングからも届きません。
-- 本番の `nine-gage` は `PAPERCRAFT_URL=http://papercraft:8086`（`compose.yaml` で固定）で呼び、トークンは両方とも `env/papercraft.env` の `PAPERCRAFT_API_TOKEN` を読みます。`bin/init-secrets.sh` がなければ作ります。`env/ninegage.env` に古い `PAPERCRAFT_URL`・`PAPERCRAFT_API_TOKEN` が残っていても、こちらが優先されます。
-- `bin/check-config.sh` が、ローカルビルド・ホストのポート・ネットワークの共有範囲・トークンの不一致を止めます。
+流れ: 本番の SenroLab で仮オブジェクトの「✂️ 紙で作る」を押す → 本番が内部ネットワークで `POST http://papercraft:8086/v1/handoffs`（トークン付き）に預ける → 利用者のブラウザが `https://papercraft.<NINEGAGE_DOMAIN>/s/<id>` を開いて印刷する。
 
-確かめ方: `docker compose exec nine-gage wget -qO- http://papercraft:8086/health` が `{"ok":true}`。SenroLab の仮オブジェクトに「展開図」が出て、押すと印刷用の画面が開けば完了です。
+- ホストのポートは開けません。ネットワークは2つ: 本番の `nine-gage` とだけ共有する `papercraft`（預ける・トークン必須の `/v1/`）と、Caddy とだけ共有する `papercraft-edge`（公開ページ）。ステージングからは届きません。
+- Caddy（`caddy/Caddyfile` の `papercraft.` のサイト）は `/s/*` と `/health` の GET だけを通し、ジェネレーター本体の画面と `/v1/` はインターネットに出しません。ほかのパスは `www.` へ転送します。
+- 本番の `nine-gage` は `PAPERCRAFT_URL=http://papercraft:8086` と `PAPERCRAFT_PUBLIC_URL=https://papercraft.<NINEGAGE_DOMAIN>`（どちらも `compose.yaml` で固定）を読み、トークンは両方とも `env/papercraft.env` の `PAPERCRAFT_API_TOKEN` を読みます。`bin/init-secrets.sh` がなければ作ります。
+- 預けた物はジェネレーターのメモリだけに置き、24時間で消えます（再起動でも消える。利用者は「紙で作る」を押し直す）。
+- `bin/check-config.sh` が、ローカルビルド・ホストのポート・ネットワークの共有範囲・公開するパス・トークンの不一致を止めます。
+
+**初めて出すときの順番**: ① Cloudflare に `papercraft` のAレコード（このVMの予約済み公開IP、「DNSのみ」）を足す → ② ai-paper-modelar の変更をマージして `:stable` ができるのを待つ → ③ この構成をマージ（自動更新で Caddy が証明書を取る）→ ④ Nine-Gage-Systems の変更をリリースする。④が先でも、③までは `PAPERCRAFT_PUBLIC_URL` がないのでボタンは出ません。
+
+確かめ方: `https://papercraft.<NINEGAGE_DOMAIN>/health` が `{"ok":true}`、`https://papercraft.<NINEGAGE_DOMAIN>/` が `www.` へ転送され、`/v1/handoffs` に POST すると 405。本番の仮オブジェクトに「✂️ 紙で作る」が出て、押すと新しいタブで「紙で作ろう」が開けば完了です。
 
 ## ターミナル（レイアウトの共有）
 
