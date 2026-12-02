@@ -8,9 +8,10 @@ Nine-Gage（UeEmon/Nine-Gage-Systems）を、CHUCKなどと別のVMで動かす�
 | 本番のプラットフォーム（エディタ。最新のリリース `v*` = イメージ `:stable`） | `https://platform.<NINEGAGE_DOMAIN>` | トップページでログイン |
 | ステージング（mainの最新 = `:main`） | `https://staging.<NINEGAGE_DOMAIN>` | Caddyのパスワード（`env/staging-auth.env`、ユーザー名 `staging`）と、ステージング自身のログイン |
 | ターミナル（レイアウトの共有。最新のリリース = `ghcr.io/ueemon/nine-gage-terminal:stable`） | `https://terminal.<NINEGAGE_DOMAIN>` | 見るのはだれでも。投稿は本番の SenroLab のアカウント（本番がログインを確かめて渡す） |
+| トレインデポ（自作のRTM車両の共有。`ghcr.io/ueemon/nine-gage-depot:stable`） | `https://depot.<NINEGAGE_DOMAIN>` | 見るのはだれでも。投稿・通報は本番の SenroLab のアカウント（ターミナルと同じ受け渡し、鍵は別） |
 | ペーパークラフト（「紙で作ろう」ページ。`ghcr.io/ueemon/ai-paper-modelar:stable`） | `https://papercraft.<NINEGAGE_DOMAIN>/s/<id>` | なし（本番の「紙で作る」が作る推測できないURLだけ。公開は `/s/` と `/health` だけ） |
 
-`NINEGAGE_DOMAIN` は `senrolab.com`（2026-11-25から。DNSはCloudflareで、`senrolab.com`・`www`・`platform`・`staging`・`terminal`・`share`・`papercraft` のAレコードがこのVMの予約済み公開IPを指す。プロキシはせず「DNSのみ」）。トップページ（`www.`）とプラットフォーム（`platform.`）は同じ本番コンテナで、アプリが Host で振り分け、ログインの Cookie を `NINEGAGE_DOMAIN` 全体で共有します（`NINEGAGE_HOME_URL`・`NINEGAGE_PUBLIC_URL`・`NINEGAGE_COOKIE_DOMAIN`、`compose.yaml`）。ドメインそのもの（`senrolab.com`）は、`/` をトップページへ、ほかのパスをプラットフォームへ転送します（2026-11-25までのエディタのアドレス）。それまでの `138-3-216-172.sslip.io`（と `staging.`・`terminal.`・`share.`）は、Caddyが新しいドメインへ転送します（`caddy/Caddyfile` の最後）。ドメインを変えるときは、DNSのAレコードをこのVMに向けてから `.env` の `NINEGAGE_DOMAIN` を変えて `bin/up.sh` します。
+`NINEGAGE_DOMAIN` は `senrolab.com`（2026-11-25から。DNSはCloudflareで、`senrolab.com`・`www`・`platform`・`staging`・`terminal`・`share`・`papercraft`・`depot` のAレコードがこのVMの予約済み公開IPを指す。プロキシはせず「DNSのみ」）。トップページ（`www.`）とプラットフォーム（`platform.`）は同じ本番コンテナで、アプリが Host で振り分け、ログインの Cookie を `NINEGAGE_DOMAIN` 全体で共有します（`NINEGAGE_HOME_URL`・`NINEGAGE_PUBLIC_URL`・`NINEGAGE_COOKIE_DOMAIN`、`compose.yaml`）。ドメインそのもの（`senrolab.com`）は、`/` をトップページへ、ほかのパスをプラットフォームへ転送します（2026-11-25までのエディタのアドレス）。それまでの `138-3-216-172.sslip.io`（と `staging.`・`terminal.`・`share.`）は、Caddyが新しいドメインへ転送します（`caddy/Caddyfile` の最後）。ドメインを変えるときは、DNSのAレコードをこのVMに向けてから `.env` の `NINEGAGE_DOMAIN` を変えて `bin/up.sh` します。
 
 ## 分離のしかた
 
@@ -143,3 +144,17 @@ Nine-Gage-Systemsのリポジトリ変数 `NINEGAGE_HEALTH_URL` に `https://<NI
 **初めて出すときの順番**: `nine-gage-terminal:stable` のイメージがないうちにこの構成を main に入れると、自動更新の `docker compose pull` が失敗して、本番の更新まで止まります。先に Nine-Gage-Systems の変更をマージしてタグ `v*` を付け、Actions でイメージができたら、GitHub のパッケージ `nine-gage-terminal` の公開範囲を Public にしてから（プラットフォームの `nine-gage-systems` と同じ）、この構成をマージしてください。
 
 確かめ方: `https://terminal.<NINEGAGE_DOMAIN>/api/health` が `{"ok":true}`。本番の画面右上の「ターミナル」からターミナルに移り、「SenroLabのアカウントでログイン」で本番のログインを経て戻ってくれば完了です。
+
+## トレインデポ（RTM車両の共有）
+
+自分で作った RealTrainMod の車両を投稿し、3Dで見たり、本番の RTM車両管理に読み込んだりできるサイト（Nine-Gage-Systems の `depot/`、[depot/README.md](https://github.com/UeEmon/Nine-Gage-Systems/blob/main/depot/README.md)）を、2026-12-02に別コンテナ `depot` として加えました。イメージはCIの `ghcr.io/ueemon/nine-gage-depot:stable`（タグ `v*` を付けたときに作られる。`.env` の `DEPOT_TAG` で戻せる）で、メモリ512MB（送られた車両パックを確かめるときに展開するため）・0.5 CPUに制限しています。
+
+- 専用のDockerネットワーク `depot-edge` をCaddyとだけ共有します。ホストのポートは開けません。
+- データはボリューム `ninegage_depot-data` の `depot.sqlite`（車両の一覧・通報・投稿できないファイル）と、車両パック（`packs/`、1つ20MBまで）・絵（`thumbs/`）。毎日のバックアップには `depot.sqlite` だけを `depot.sqlite` として置きます（車両パックは投稿した人のファイルなので置かない）。
+- ログインはターミナルと同じしくみで、鍵は `env/depot-link.env` の `SENROLAB_DEPOT_SECRET`（本番とトレインデポの両方が読む。ターミナルとは別の値）と、トレインデポだけの `env/depot.env` の `DEPOT_SESSION_SECRET`。どちらも `bin/init-secrets.sh` がなければ作ります。ステージングには渡しません。
+- Caddy は `/api/uploads` だけ本文を21MBまで受け付け、ほかは1MBまで。本番（`platform.`）の CSP の `connect-src` に、RTM車両管理が車両を受け取る `https://depot.<NINEGAGE_DOMAIN>/api/vehicles/` を足しています。
+- 本番の `SENROLAB_DEPOT_URL`（`https://depot.<NINEGAGE_DOMAIN>`）と、トレインデポの `SENROLAB_URL`（`https://platform.<NINEGAGE_DOMAIN>`）は `compose.yaml` で固定し、`bin/check-config.sh` が確かめます。
+
+**初めて出すときの順番**: ① Cloudflare に `depot` のAレコード（このVMの予約済み公開IP、「DNSのみ」）を足す → ② Nine-Gage-Systems の変更をマージしてタグ `v*` を付け、Actions で `nine-gage-depot` のイメージができたら、GitHub のパッケージ `nine-gage-depot` の公開範囲を Public にする → ③ この構成をマージ（自動更新で鍵を作り、Caddy が証明書を取る）。イメージがないうちに③をすると、自動更新の `docker compose pull` が失敗して本番の更新まで止まります。
+
+確かめ方: `https://depot.<NINEGAGE_DOMAIN>/api/health` が `{"ok":true}`。本番の上の「トレインデポ」から移り、「SenroLabのアカウントでログイン」で戻ってきて、車両を投稿し、「RTM車両管理に送る」で本番の RTM車両管理に「トレインデポから読み込む」が出れば完了です。

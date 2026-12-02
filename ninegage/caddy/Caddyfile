@@ -31,9 +31,10 @@ www.{$NINEGAGE_DOMAIN} {
 	import ninegage_app
 }
 
-# The editor loads public post lists and selected layouts from the terminal API.
+# The editor loads public post lists and selected layouts from the terminal API, and RTM vehicle management
+# loads the vehicles chosen in the train depot from its public API.
 platform.{$NINEGAGE_DOMAIN} {
-	import ninegage_headers "'self' https://terminal.{$NINEGAGE_DOMAIN}/api/posts https://terminal.{$NINEGAGE_DOMAIN}/api/posts/import"
+	import ninegage_headers "'self' https://terminal.{$NINEGAGE_DOMAIN}/api/posts https://terminal.{$NINEGAGE_DOMAIN}/api/posts/import https://depot.{$NINEGAGE_DOMAIN}/api/vehicles/"
 	import ninegage_app
 }
 
@@ -71,6 +72,22 @@ terminal.{$NINEGAGE_DOMAIN} {
 		max_size 3MB
 	}
 	reverse_proxy terminal:3100
+}
+
+# The train depot (sharing self-made RTM vehicles). Logins come from production (SenroLab accounts); anyone may browse.
+# Vehicle packs are sent as the body of POST /api/uploads (up to 20MB; the app checks the limit too).
+depot.{$NINEGAGE_DOMAIN} {
+	encode gzip
+	import ninegage_headers "'self'"
+	@pack_upload path /api/uploads
+	request_body @pack_upload {
+		max_size 21MB
+	}
+	@other not path /api/uploads
+	request_body @other {
+		max_size 1MB
+	}
+	reverse_proxy depot:3200
 }
 
 # The papercraft generator (its own system, UeEmon/ai-paper-modelar). "紙で作る" in production hands an object over

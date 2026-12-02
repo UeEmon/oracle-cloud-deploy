@@ -73,3 +73,12 @@ if [ ! -f env/terminal-link.env ]; then
 	printf 'SENROLAB_TERMINAL_SECRET=%s\n' "$(openssl rand -hex 32)" > env/terminal-link.env
 	echo "created env/terminal-link.env"
 fi
+# The train depot: its own login cookie key, and the handoff key it shares with production (a different key from the terminal's).
+if [ ! -f env/depot.env ]; then
+	printf 'DEPOT_SESSION_SECRET=%s\n' "$(openssl rand -hex 32)" > env/depot.env
+	echo "created env/depot.env"
+fi
+if [ ! -f env/depot-link.env ]; then
+	printf 'SENROLAB_DEPOT_SECRET=%s\n' "$(openssl rand -hex 32)" > env/depot-link.env
+	echo "created env/depot-link.env"
+fi

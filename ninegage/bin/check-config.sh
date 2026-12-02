@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 config=$(docker compose config --format json)
 py() { printf '%s' "$config" | python3 -c "import json,sys;c=json.load(sys.stdin);s=c['services'];$1"; }
 fail() { echo "$*" >&2; exit 1; }
-[ "$(py "print(' '.join(sorted(s)))")" = "https-proxy nine-gage nine-gage-staging papercraft terminal" ] || fail "only https-proxy, nine-gage, nine-gage-staging, papercraft and terminal may run here"
+[ "$(py "print(' '.join(sorted(s)))")" = "depot https-proxy nine-gage nine-gage-staging papercraft terminal" ] || fail "only depot, https-proxy, nine-gage, nine-gage-staging, papercraft and terminal may run here"
 for svc in nine-gage nine-gage-staging; do
 	case "$(py "print('' if 'build' in s['$svc'] else s['$svc'].get('image',''))")" in
 		ghcr.io/ueemon/nine-gage-systems:?*) ;;
@@ -56,6 +56,21 @@ grep -q '^papercraft\.{\$NINEGAGE_DOMAIN}' caddy/Caddyfile && grep -q '@papercra
 	|| fail "caddy/Caddyfile must publish only /s/* and /health of the papercraft generator"
 [ "$(py "print(s['nine-gage-staging']['environment'].get('SENROLAB_TERMINAL_SECRET',''))")" = "" ] || fail "staging must not hold the terminal's handoff key"
 [ "$(nets https-proxy | tr ' ' '\n' | grep -c '^terminal-edge$' || true)" = 1 ] || fail "Caddy must be on terminal-edge to reach the terminal"
+# The train depot: the same rules as the terminal, with its own keys (not the terminal's).
+case "$(py "print('' if 'build' in s['depot'] else s['depot'].get('image',''))")" in
+	ghcr.io/ueemon/nine-gage-depot:?*) ;;
+	*) fail "depot must run ghcr.io/ueemon/nine-gage-depot:<tag> without build" ;;
+esac
+[ "$(py "print(len(s['depot'].get('ports') or []))")" = 0 ] || fail "depot must not publish host ports"
+[ "$(nets depot)" = depot-edge ] || fail "depot must be on depot-edge only, got '$(nets depot)'"
+[ "$(py "e=s['depot']['environment'];print(e.get('NODE_ENV'),e.get('DEPOT_DATA_DIR'))")" = "production /data" ] || fail "depot needs NODE_ENV=production and DEPOT_DATA_DIR=/data"
+[ "$(py "print(1 if len(s['depot']['environment'].get('DEPOT_SESSION_SECRET',''))>=32 else 0)")" = 1 ] || fail "env/depot.env needs a DEPOT_SESSION_SECRET of 32+ characters (bin/init-secrets.sh)"
+[ "$(py "a=s['depot']['environment'].get('SENROLAB_DEPOT_SECRET','');b=s['nine-gage']['environment'].get('SENROLAB_DEPOT_SECRET','');t=s['nine-gage']['environment'].get('SENROLAB_TERMINAL_SECRET','');print(1 if len(a)>=32 and a==b and a!=t else 0)")" = 1 ] \
+	|| fail "env/depot-link.env needs a SENROLAB_DEPOT_SECRET of 32+ characters, the same for depot and nine-gage and not the terminal's (bin/init-secrets.sh)"
+[ "$(py "print(s['depot']['environment'].get('SENROLAB_URL',''))")" = "https://platform.$domain" ] || fail "depot SENROLAB_URL must be https://platform.<NINEGAGE_DOMAIN>"
+[ "$(py "print(s['nine-gage']['environment'].get('SENROLAB_DEPOT_URL',''))")" = "https://depot.$domain" ] || fail "nine-gage SENROLAB_DEPOT_URL must be https://depot.<NINEGAGE_DOMAIN>"
+[ "$(py "print(s['nine-gage-staging']['environment'].get('SENROLAB_DEPOT_SECRET',''))")" = "" ] || fail "staging must not hold the depot's handoff key"
+[ "$(nets https-proxy | tr ' ' '\n' | grep -c '^depot-edge$' || true)" = 1 ] || fail "Caddy must be on depot-edge to reach the depot"
 # Caddy's staging password (docker compose config prints each $ as $$).
 [ "$(py "h=s['https-proxy']['environment'].get('NINEGAGE_STAGING_PASSWORD_HASH','').replace('\$\$','\$');print(1 if h.startswith('\$2') and len(h)>50 else 0)")" = 1 ] \
 	|| fail "env/staging-auth.env needs NINEGAGE_STAGING_PASSWORD_HASH (bin/init-secrets.sh)"
