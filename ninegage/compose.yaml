@@ -128,8 +128,6 @@ services:
       TERMINAL_DATA_DIR: /data
       # The platform: the login handoff and the "build on the platform" link.
       SENROLAB_URL: "https://platform.${NINEGAGE_DOMAIN:?set NINEGAGE_DOMAIN in .env}"
-      # Shown on /rules for takedown requests and questions; empty shows only the report button.
-      DEPOT_CONTACT_EMAIL: "${DEPOT_CONTACT_EMAIL:-}"
       NEXT_TELEMETRY_DISABLED: "1"
     user: node
     restart: unless-stopped
@@ -169,6 +167,8 @@ services:
       DEPOT_DATA_DIR: /data
       # The platform: the login handoff, links and analytics.
       SENROLAB_URL: "https://platform.${NINEGAGE_DOMAIN:?set NINEGAGE_DOMAIN in .env}"
+      # Shown on /rules for takedown requests and questions (Cloudflare Email Routing forwards it to the operator).
+      DEPOT_CONTACT_EMAIL: "${DEPOT_CONTACT_EMAIL:-support@senrolab.com}"
       NEXT_TELEMETRY_DISABLED: "1"
     user: node
     restart: unless-stopped
