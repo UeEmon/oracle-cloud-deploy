@@ -1,6 +1,7 @@
 # Nine-Gage's own VM: one HTTPS entrance (Caddy) in front of production and staging, plus the papercraft generator
 # (moved here from papercraft-1 on 2026-11-16), which only production reaches over its own network,
-# and the terminal for layout sharing (terminal.<NINEGAGE_DOMAIN>; added 2026-11-18 as share, renamed 2026-11-24) in its own container.
+# the terminal for layout sharing (terminal.<NINEGAGE_DOMAIN>; added 2026-11-18 as share, renamed 2026-11-24) in its own container,
+# and the train depot for sharing self-made RTM vehicles (depot.<NINEGAGE_DOMAIN>; added 2026-12-02) in its own container.
 #   cd ~/oracle-cloud-deploy/ninegage && bin/init-secrets.sh && bin/check-config.sh && bin/up.sh
 # The images come from the app's CI (ghcr.io): :stable = the latest release tag v*, :main = the latest merge.
 # Each app sits on its own network shared only with Caddy, so production and staging cannot reach each other.
@@ -33,10 +34,12 @@ services:
     # First admin, NINEGAGE_SECRET_KEY, NINEGAGE_BACKUP_KEY, mail and fallback AI keys (bin/init-secrets.sh).
     # env/papercraft.env adds PAPERCRAFT_API_TOKEN, the same value the generator checks.
     # env/terminal-link.env adds SENROLAB_TERMINAL_SECRET, the same key the terminal checks the login handoff with.
+    # env/depot-link.env adds SENROLAB_DEPOT_SECRET, the same for the train depot (a different key from the terminal's).
     env_file:
       - env/ninegage.env
       - env/papercraft.env
       - env/terminal-link.env
+      - env/depot-link.env
     environment:
       NODE_ENV: production
       NINEGAGE_DATA_DIR: /data
@@ -45,6 +48,8 @@ services:
       PAPERCRAFT_PUBLIC_URL: "https://papercraft.${NINEGAGE_DOMAIN:?set NINEGAGE_DOMAIN in .env}"
       # The terminal. Fixed here so the login handoff only ever returns there.
       SENROLAB_TERMINAL_URL: "https://terminal.${NINEGAGE_DOMAIN:?set NINEGAGE_DOMAIN in .env}"
+      # The train depot. Fixed here so the login handoff only ever returns there; RTM vehicle management reads its public API.
+      SENROLAB_DEPOT_URL: "https://depot.${NINEGAGE_DOMAIN:?set NINEGAGE_DOMAIN in .env}"
       # The platform (editor) and the top page (login, sign-up, account) of the same app, and the cookie domain that shares
       # the login between them. Fixed here so a forged Host header cannot change the links in mail.
       NINEGAGE_PUBLIC_URL: "https://platform.${NINEGAGE_DOMAIN:?set NINEGAGE_DOMAIN in .env}"
@@ -123,6 +128,8 @@ services:
       TERMINAL_DATA_DIR: /data
       # The platform: the login handoff and the "build on the platform" link.
       SENROLAB_URL: "https://platform.${NINEGAGE_DOMAIN:?set NINEGAGE_DOMAIN in .env}"
+      # Shown on /rules for takedown requests and questions; empty shows only the report button.
+      DEPOT_CONTACT_EMAIL: "${DEPOT_CONTACT_EMAIL:-}"
       NEXT_TELEMETRY_DISABLED: "1"
     user: node
     restart: unless-stopped
@@ -135,6 +142,46 @@ services:
     networks:
       - terminal-edge
     mem_limit: 384m
+    cpus: 0.5
+    pids_limit: 128
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "3"
+
+  # The train depot, for sharing self-made RTM vehicles (depot/ in Nine-Gage-Systems). Its own data (vehicle packs up to 20MB
+  # each); logins come from production through a signed handoff (SENROLAB_DEPOT_SECRET). Only Caddy reaches it.
+  depot:
+    image: ghcr.io/ueemon/nine-gage-depot:${DEPOT_TAG:-stable}
+    expose:
+      - "3200"
+    # DEPOT_SESSION_SECRET (env/depot.env) and SENROLAB_DEPOT_SECRET (env/depot-link.env, shared with nine-gage).
+    env_file:
+      - env/depot.env
+      - env/depot-link.env
+    environment:
+      NODE_ENV: production
+      DEPOT_DATA_DIR: /data
+      # The platform: the login handoff, links and analytics.
+      SENROLAB_URL: "https://platform.${NINEGAGE_DOMAIN:?set NINEGAGE_DOMAIN in .env}"
+      NEXT_TELEMETRY_DISABLED: "1"
+    user: node
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+      - /app/depot/.next/cache:size=64m,uid=1000,gid=1000
+    volumes:
+      - depot-data:/data
+    networks:
+      - depot-edge
+    # Checking an uploaded pack unpacks it in memory, one request at a time at most a few times its 20MB.
+    mem_limit: 512m
     cpus: 0.5
     pids_limit: 128
     cap_drop:
@@ -166,11 +213,13 @@ services:
       - prod-edge
       - staging-edge
       - terminal-edge
+      - depot-edge
       - papercraft-edge
     depends_on:
       - nine-gage
       - nine-gage-staging
       - terminal
+      - depot
       - papercraft
     restart: unless-stopped
     mem_limit: 256m
@@ -187,6 +236,7 @@ networks:
   staging-edge:
   papercraft:
   terminal-edge:
+  depot-edge:
   papercraft-edge:
 
 volumes:
@@ -195,5 +245,6 @@ volumes:
   # The volume made before the rename (share → terminal, 2026-11-24). Keeping its name keeps the posts.
   terminal-data:
     name: ninegage_share-data
+  depot-data:
   caddy-data:
   caddy-config:
