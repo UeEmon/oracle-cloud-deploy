@@ -23,3 +23,15 @@ jobs:
             -e NINEGAGE_STAGING_PASSWORD_HASH="$hash" \
             -v "$PWD/ninegage/caddy:/etc/caddy:ro" \
             caddy:2.8.4 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+  # compose.yaml と bin/check-config.sh の決まりが合っているかを、使い捨ての鍵で確かめる（VM の鍵は使わない）
+  config:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check ninegage/compose.yaml with bin/check-config.sh
+        working-directory: ninegage
+        run: |
+          printf 'NINEGAGE_DOMAIN=192-0-2-1.sslip.io\n' > .env
+          bin/init-secrets.sh
+          bin/check-config.sh
