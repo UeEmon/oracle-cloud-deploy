@@ -1,6 +1,9 @@
 # Caddy reaches 要件ナビ by this alias (ARN_UPSTREAM in compose.yaml).
+# LOCAL_SIGNUP=open: ログイン画面から自分で登録できる（ゲストとして参加し、プロジェクトへの割り当ては管理者）。2026-12-02 上田さんの指示。
 services:
   app:
+    environment:
+      LOCAL_SIGNUP: open
     networks:
       default:
         aliases: [arn-app]
