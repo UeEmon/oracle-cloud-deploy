@@ -50,7 +50,7 @@ bin/check-config.sh               # 要件ナビが開発用ログインのま�
 bin/up.sh                         # 全システムを起動
 ```
 
-`bin/fetch-apps.sh` は最後に `bin/init-secrets.sh` を呼び、所有者の入力が要らない `env/bacchus.env`（所有者用の共用トークン）を、なければ乱数で作る。既存のファイルは変えない。値はVMで `grep BACCHUS_USERS env/bacchus.env` のように読む。
+`bin/fetch-apps.sh` は最後に `bin/init-secrets.sh` を呼び、所有者の入力が要らない `env/bacchus.env`（全体管理者と所有者の共用トークン、暗号鍵 `BACCHUS_SECRET_KEY`）を、なければ乱数で作る。既存のファイルは変えない。値はVMで `grep BACCHUS_USERS env/bacchus.env` のように読む。暗号鍵を `bacchus-data` ボリュームの外に置くので、ボリュームのバックアップだけではAIキー等を復号できない。鍵はVMの `env/` と管理者の手元に保管する。
 
 パスワードのハッシュは `docker run --rm caddy:2.8.4 caddy hash-password --plaintext '<パスワード>'` で作り、単引用符付きで書く。平文のパスワード、`CHUCK_ADMIN_SECRET`、`GITHUB_SPONSORS_WEBHOOK_SECRET`、`MASTER_KEY`、`LOCAL_SETUP_TOKEN` はVMに置く `.env` 類と管理者の手元にだけ保管し、このリポジトリには入れない。
 
