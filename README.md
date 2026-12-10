@@ -11,7 +11,7 @@ Oracle Cloud（東京リージョン、A1は無料枠内）のVM 1台で、複�
 | CHUCK 位置ゲートウェイの試験シミュレーター（管制画面） | 同上 | `https://sim.<IP>.sslip.io` | Caddyのパスワード（CHUCK管理サイトと同じ）。サーバー内からゲートウェイへ送る |
 | 要件ナビ | UeEmon/ai-requirements-navigator | `https://arn.<IP>.sslip.io` | 要件ナビ自身のログイン（`AUTH_MODE=local`） |
 | BACCHUS-SYSTEM | UeEmon/BACCHUS-SYSTEM | `https://bacchus.<IP>.sslip.io` | 個人用はなし（ブラウザ内に保存）。共用は `env/bacchus.env` の `BACCHUS_USERS` のトークン |
-| 海日和（OpenWeather）・航空気象・AIブリーフィング動画（CAVOK） | UeEmon/OpenWeather | 専用VM `cavok-1`（[cavok/README.md](cavok/README.md)） | 閲覧はなし。収集設定と動画はCaddyのパスワード |
+| 海日和・航空気象・AIブリーフィング動画（CAVOK） | UeEmon/OpenWeather | `https://weather.<IP>.sslip.io` | 閲覧はなし。収集設定 `/collector/` と動画 `/briefing/` はCaddyのパスワード（CHUCK管理サイトと同じ） |
 | Nine-Gage（Nゲージのレイアウト設計）・ステージング・ペーパークラフトジェネレーター（公開は「紙で作ろう」ページだけ）・共有サイト「みんなのレイアウト」 | UeEmon/Nine-Gage-Systems、UeEmon/ai-paper-modelar | 専用VM `ninegage-1`（[ninegage/README.md](ninegage/README.md)） | Nine-Gage自身のログイン |
 
 `<IP>` は予約済み公開IPのドットをハイフンにしたもの。独自ドメインがあれば置き換える。
@@ -27,7 +27,7 @@ CHUCKは公開版（`compose.public.yaml` で `public_server.py` を起動）を
 
 作業の経緯と現在の状態は [引き継ぎ書](docs/HANDOVER.md) を参照。
 
-2026-11-16に基盤を整理し、このVM（`chuck-1`）は上の表のCHUCK・要件ナビ・BACCHUSだけを動かす。海日和（`ocean-data`）とNine-Gageの旧URLの転送はやめ、そのデータも消した。Nine-Gageとペーパークラフトジェネレーターは `ninegage-1` で動く。
+2026-11-16に基盤を整理し、このVM（`chuck-1`）は上の表のCHUCK・要件ナビ・BACCHUSだけを動かすことにし、海日和（`ocean-data`）とNine-Gageの旧URLの転送はやめ、そのデータも消した。2026-12-10、CAVOKのために海日和を航空気象とAIブリーフィング動画つきでこのVMに戻した（[docs/CAVOK.md](docs/CAVOK.md)）。Nine-Gageとペーパークラフトジェネレーターは `ninegage-1` で動く。
 
 ## Oracle Cloudの資源
 
@@ -111,6 +111,7 @@ journalctl -u chuck-cost.service -n 5    # 直近の結果
 | `hf-data.tar.gz`、`gateway-data.tar.gz` | CHUCKの計算結果・寄付台帳・位置情報（SQLiteはバックアップAPIで一貫した写しを取る） |
 | `artifacts.tar.gz` | 要件ナビの成果物ファイル |
 | `bacchus-data.tar.gz` | BACCHUSの在庫 |
+| `ocean-data.tar.gz` | 海日和・CAVOKの収集データ（公開の地点キャッシュは除く）。動画は作り直せるので含めない |
 
 秘密の値（`.env`、`env/*.env`）とCaddyの証明書は含めない。秘密の値の控えは所有者のMacの `~/.chuck-deploy` にある。
 
@@ -143,4 +144,4 @@ journalctl -u chuck-backup.service -n 5  # 直近の結果
 
 ## CAVOK（海日和・航空気象・AIブリーフィング動画）
 
-2026-11-16にこのVMから外した海日和を、航空気象とAIブリーフィング動画を加えて専用のVM `cavok-1` で動かします。構成・無料枠・展開の順番は [cavok/README.md](cavok/README.md) を参照してください。このVMでは動かしません（`bin/check-config.sh` が `ocean-data` を止めます）。
+`UeEmon/OpenWeather` のmainを既存の更新タイマーが取得し、`https://weather.<CHUCK_DOMAIN>` に配信します。収集（`ocean-data`）と動画（`briefing`）はこのVMでビルドします。動画はCHUCKの宇宙天気ブリーフィングと同じく、SVGのスライドとffmpegで作り、音声はGemini／ChatGPTのAPIを使います（ブラウザや音声エンジンは載せない）。AIのキーは `env/cavok.env`。構成・メモリ・確認手順は [docs/CAVOK.md](docs/CAVOK.md) を参照してください。

@@ -14,3 +14,9 @@ if [ ! -f env/bacchus.env ]; then
 		"$(openssl rand -hex 24)" "$(openssl rand -hex 24)" "$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n')" > env/bacchus.env
 	echo "created env/bacchus.env"
 fi
+if [ ! -f env/cavok.env ]; then
+	# CAVOK's AI briefing videos (OpenWeather briefing/). An AI without a key is not offered; with no key at all the
+	# script is the fixed template and the video has subtitles only. Gemini can also be a key of a project without billing.
+	printf "ANTHROPIC_API_KEY=\nOPENAI_API_KEY=\nGEMINI_API_KEY=\n# Defaults per step; empty lets the app choose from the keys above.\nBRIEFING_WRITER=\nBRIEFING_CHECKER=\nBRIEFING_TTS=\n" > env/cavok.env
+	echo "created env/cavok.env"
+fi

@@ -35,18 +35,3 @@ jobs:
           printf 'NINEGAGE_DOMAIN=192-0-2-1.sslip.io\n' > .env
           bin/init-secrets.sh
           bin/check-config.sh
-
-  # CAVOK の VM の Caddyfile が読めるか（使い捨てのハッシュ）
-  cavok-caddy:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Validate cavok/caddy/Caddyfile
-        run: |
-          hash=$(docker run --rm caddy:2.8.4 caddy hash-password --plaintext check-only)
-          docker run --rm \
-            -e CAVOK_DOMAIN=192-0-2-1.sslip.io \
-            -e CAVOK_ADMIN_USER=check \
-            -e CAVOK_ADMIN_HASH="$hash" \
-            -v "$PWD/cavok/caddy:/etc/caddy:ro" \
-            caddy:2.8.4 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile

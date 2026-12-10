@@ -1,9 +1,0 @@
-[Unit]
-Description=Back up CAVOK's collector data to Object Storage
-After=docker.service network-online.target
-Wants=network-online.target
-
-[Service]
-Type=oneshot
-User=ubuntu
-ExecStart=/home/ubuntu/oracle-cloud-deploy/cavok/bin/backup.sh
