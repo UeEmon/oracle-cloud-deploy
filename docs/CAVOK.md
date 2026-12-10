@@ -25,7 +25,7 @@ A1の無料枠は2026年6月から2 OCPU・12GBに半減したと報じられて
 
 ## 初めて出すときの順番
 
-1. OpenWeatherの航空気象（PR #1）と、軽い作りにした動画（PR #2）をmainにマージする。入っていないうちは `bin/check-config.sh` が止めるので、自動更新は反映せず、ほかのシステムはそのまま動き続けます。
+1. OpenWeatherの航空気象（PR #1）と、軽い作りにした動画（PR #2）をmainにマージする。入っていないうちにこの構成をマージすると、`bin/check-config.sh` が止めるため、自動更新はCHUCK・要件ナビ・BACCHUSを含めて何も反映しなくなります（動いているものはそのまま動き続ける）。必ずOpenWeather側を先にマージしてください。
 2. この構成をマージする。自動更新が `apps/OpenWeather` を取得し、`env/cavok.env` を作り、ビルドして起動します。Caddyが `weather.` の証明書を取ります。
 3. VMで `env/cavok.env` に使うAIのキーを入れ、`docker compose up -d briefing` で読み直す。キーは所有者のMacの `~/.chuck-deploy/` にも控えます。キーがないうちは、定型文の原稿と字幕だけの動画になります。
 
