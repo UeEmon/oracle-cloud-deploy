@@ -1,0 +1,121 @@
+# CAVOK's own VM (cavok-1): 海日和 (UeEmon/OpenWeather) with its shared data collector, including aviation weather
+# (METAR/TAF/international SIGMET), and the AI briefing videos (MP4) built from it. One HTTPS entrance (Caddy).
+#   cd ~/oracle-cloud-deploy/cavok && bin/fetch-apps.sh && bin/check-config.sh && bin/up.sh
+# OpenWeather has no CI images, so the collector and the briefing service are built here from apps/OpenWeather.
+# The same services as OpenWeather's own compose.yaml; only the entrance (TLS, the domain, the admin password) differs.
+name: cavok
+
+x-hardening: &hardening
+  restart: unless-stopped
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: 5m
+      max-file: "3"
+
+services:
+  # The shared data collector (weather, marine, aviation). Internet out for its sources; only Caddy and briefing reach it.
+  ocean-data:
+    <<: *hardening
+    build: ./apps/OpenWeather/collector
+    expose:
+      - "8080"
+    environment:
+      DATA_PATH: /data/ocean.sqlite3
+    volumes:
+      - ocean-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    networks:
+      - edge
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 64
+
+  # AI briefing videos: headless Chromium + ffmpeg. Calls Claude / ChatGPT / Gemini (only those with a key in
+  # env/briefing.env) and the GSI map tiles over the internet; reached only through Caddy's admin password.
+  briefing:
+    <<: *hardening
+    build: ./apps/OpenWeather/briefing
+    expose:
+      - "8090"
+    # ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY and optional model / voice settings (bin/init-secrets.sh).
+    env_file: env/briefing.env
+    environment:
+      COLLECTOR_URL: http://ocean-data:8080
+      VOICEVOX_URL: http://voicevox:50021
+      BRIEFING_DATA: /data/briefings
+      CESIUM_DIR: /srv/openweather/vendor/cesium
+      # 1 OCPU: fewer frames per second keeps one video within a few minutes. Raise it on a bigger shape.
+      BRIEFING_FPS: "${BRIEFING_FPS:-8}"
+    volumes:
+      - briefing-data:/data
+      - ./apps/OpenWeather/vendor/cesium:/srv/openweather/vendor/cesium:ro
+    # Chromium needs more shared memory than Docker's 64MB default.
+    shm_size: 512m
+    networks:
+      - edge
+      - voice
+    mem_limit: 2g
+    cpus: 1.0
+    pids_limit: 512
+    depends_on:
+      - ocean-data
+      - voicevox
+
+  # Japanese speech for the briefings. Needs no internet: on an internal network shared only with briefing.
+  # cpu-0.26.0 is published for both amd64 and arm64 (Ampere A1).
+  voicevox:
+    <<: *hardening
+    image: voicevox/voicevox_engine:${VOICEVOX_TAG:-cpu-0.26.0}
+    expose:
+      - "50021"
+    networks:
+      - voice
+    mem_limit: 2g
+    cpus: 1.0
+    pids_limit: 256
+
+  https-proxy:
+    <<: *hardening
+    image: caddy:2.8.4
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      CAVOK_DOMAIN: "${CAVOK_DOMAIN:?set CAVOK_DOMAIN in .env}"
+      NO_PROXY: ocean-data,briefing,localhost,127.0.0.1
+      no_proxy: ocean-data,briefing,localhost,127.0.0.1
+    # CAVOK_ADMIN_USER and CAVOK_ADMIN_HASH for /collector/ and /briefing/ (bin/init-secrets.sh).
+    env_file: env/admin-auth.env
+    # Caddy binds 80/443 and writes its certificates, so it keeps the capabilities it needs.
+    cap_drop: []
+    volumes:
+      - ./apps/OpenWeather:/srv/openweather:ro
+      # The directory, not the file, so a git pull that replaces the Caddyfile is seen by caddy reload.
+      - ./caddy:/etc/caddy:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - edge
+    depends_on:
+      - ocean-data
+      - briefing
+    mem_limit: 256m
+
+networks:
+  edge:
+  voice:
+    internal: true
+
+volumes:
+  ocean-data:
+  briefing-data:
+  caddy-data:
+  caddy-config:

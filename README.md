@@ -11,6 +11,7 @@ Oracle Cloud（東京リージョン、A1は無料枠内）のVM 1台で、複�
 | CHUCK 位置ゲートウェイの試験シミュレーター（管制画面） | 同上 | `https://sim.<IP>.sslip.io` | Caddyのパスワード（CHUCK管理サイトと同じ）。サーバー内からゲートウェイへ送る |
 | 要件ナビ | UeEmon/ai-requirements-navigator | `https://arn.<IP>.sslip.io` | 要件ナビ自身のログイン（`AUTH_MODE=local`） |
 | BACCHUS-SYSTEM | UeEmon/BACCHUS-SYSTEM | `https://bacchus.<IP>.sslip.io` | 個人用はなし（ブラウザ内に保存）。共用は `env/bacchus.env` の `BACCHUS_USERS` のトークン |
+| 海日和（OpenWeather）・航空気象・AIブリーフィング動画（CAVOK） | UeEmon/OpenWeather | 専用VM `cavok-1`（[cavok/README.md](cavok/README.md)） | 閲覧はなし。収集設定と動画はCaddyのパスワード |
 | Nine-Gage（Nゲージのレイアウト設計）・ステージング・ペーパークラフトジェネレーター（公開は「紙で作ろう」ページだけ）・共有サイト「みんなのレイアウト」 | UeEmon/Nine-Gage-Systems、UeEmon/ai-paper-modelar | 専用VM `ninegage-1`（[ninegage/README.md](ninegage/README.md)） | Nine-Gage自身のログイン |
 
 `<IP>` は予約済み公開IPのドットをハイフンにしたもの。独自ドメインがあれば置き換える。
@@ -139,3 +140,7 @@ journalctl -u chuck-backup.service -n 5  # 直近の結果
 ## Nine-Gage（Nゲージのレイアウト設計）
 
 専用のVM `ninegage-1`（`https://138-3-216-172.sslip.io`）で、ペーパークラフトジェネレーターと一緒に動いています。構成・更新・バックアップは [ninegage/README.md](ninegage/README.md) を参照してください。このVMでは動かしません（`bin/check-config.sh` が止めます）。
+
+## CAVOK（海日和・航空気象・AIブリーフィング動画）
+
+2026-11-16にこのVMから外した海日和を、航空気象とAIブリーフィング動画を加えて専用のVM `cavok-1` で動かします。構成・無料枠・展開の順番は [cavok/README.md](cavok/README.md) を参照してください。このVMでは動かしません（`bin/check-config.sh` が `ocean-data` を止めます）。

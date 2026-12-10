@@ -1,0 +1,60 @@
+# CAVOK's VM (cavok-1). Certificates come from Let's Encrypt automatically.
+# CAVOK_DOMAIN is the VM's <IP with dashes>.sslip.io until the owner has a domain; then only .env changes.
+# The same routes as OpenWeather's collector/Caddyfile.dev: 海日和 is public; the collector settings and the
+# briefing videos (AI calls cost money) need the admin password. Aviation data (/api/v1/aviation-*) is not public:
+# the briefing service reads it inside the Docker network.
+{$CAVOK_DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	root * /srv/openweather
+	@admin path /collector /collector/ /collector-admin.html /collector-admin.js /api/v1/admin/* /briefing /briefing/ /briefing.html /briefing.js /api/v1/briefings /api/v1/briefings/*
+	handle @admin {
+		basic_auth {
+			{$CAVOK_ADMIN_USER} {$CAVOK_ADMIN_HASH}
+		}
+		@adminApi path /api/v1/admin/*
+		handle @adminApi {
+			reverse_proxy ocean-data:8080
+		}
+		@briefingApi path /api/v1/briefings /api/v1/briefings/*
+		handle @briefingApi {
+			# A finished MP4 can be large; give the download time.
+			reverse_proxy briefing:8090 {
+				transport http {
+					read_timeout 5m
+				}
+			}
+		}
+		@adminPage path /collector /collector/
+		rewrite @adminPage /collector-admin.html
+		@briefingPage path /briefing /briefing/
+		rewrite @briefingPage /briefing.html
+		file_server
+	}
+	@publicGet {
+		method GET
+		path /api/v1/weather /api/v1/marine /api/v1/sst-analysis /api/v1/bathymetry /api/v1/bathymetry-base /api/v1/jma-marine-bulletins /api/v1/jma-typhoon-bulletins /api/v1/areas /api/v1/status /api/v1/sources
+	}
+	handle @publicGet {
+		reverse_proxy ocean-data:8080
+	}
+	@points {
+		method POST
+		path /api/v1/points
+	}
+	handle @points {
+		reverse_proxy ocean-data:8080
+	}
+	@assets path / /index.html /style.css /app.js /weather.mjs /areas.js /gis-terrain.mjs /bathymetry-gis.mjs /browser-settings.mjs /vendor/cesium/*
+	handle @assets {
+		file_server
+	}
+	handle {
+		respond 404
+	}
+}
