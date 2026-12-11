@@ -1,10 +1,22 @@
 # PR と main への push で、Nine-Gage の VM の Caddyfile が Caddy に読めるかを確かめる（本番と同じ caddy:2.8.4）。
 name: Check
 
+# どちらの試験も ninegage/ しか見ないので、ほかの場所だけの変更では動かさない
 on:
   pull_request:
+    paths:
+      - 'ninegage/**'
+      - '.github/workflows/check.yml'
   push:
     branches: [main]
+    paths:
+      - 'ninegage/**'
+      - '.github/workflows/check.yml'
+
+# 同じ PR に続けて push したら、古いほうの確認は止める（main への push は全部確かめる）
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -12,6 +24,7 @@ permissions:
 jobs:
   caddy:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Validate ninegage/caddy/Caddyfile
@@ -27,6 +40,7 @@ jobs:
   # compose.yaml と bin/check-config.sh の決まりが合っているかを、使い捨ての鍵で確かめる（VM の鍵は使わない）
   config:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Check ninegage/compose.yaml with bin/check-config.sh
