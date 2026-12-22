@@ -1,46 +1,43 @@
-# CAVOK（海日和・航空気象・AIブリーフィング動画）
+# CAVOK（航空気象ブリーフィング）
 
-CAVOK（航空機の運航のための天候予察）は、海日和（UeEmon/OpenWeather）に航空気象とAIブリーフィング動画を足したものです。2026-11-16にこのVM（`chuck-1`）から外した海日和を、2026-12-10に所有者の選択で戻しました。
+CAVOK（UeEmon/OpenWeather）は、飛行計画から気象図・電文・参考資料を集め、解析と解説を加えたブリーフィング資料と動画を作り、AI予報士が質問に答えるアプリです。2026-12-23の作り直しで、海日和（洋上気象）は所有者の指示で廃止しました。
 
 | URL | 内容 | ログイン |
 |---|---|---|
-| `https://weather.<CHUCK_DOMAIN>/` | 海日和（洋上気象・海象） | なし |
-| `https://weather.<CHUCK_DOMAIN>/collector/` | 収集設定 | CHUCK管理サイトと同じパスワード |
-| `https://weather.<CHUCK_DOMAIN>/briefing/` | AIブリーフィング動画（MP4） | 同上（AIの利用料がかかるため） |
+| `https://weather.<CHUCK_DOMAIN>/` | 全ての画面 | CHUCK管理サイトと同じパスワード（電文を公開しないためと、AIの利用料がかかるため） |
 
 ## コンテナ
 
-| サービス | 中身 | 上限 |
-|---|---|---|
-| `ocean-data` | OpenWeatherの `collector/`。海象・気象と、航空気象（METAR・TAF・国際SIGMET、aviationweather.gov）。航空気象のAPI（`/api/v1/aviation-*`）はインターネットに出さず、`briefing` だけが読む | 256MB・0.5 CPU |
-| `briefing` | OpenWeatherの `briefing/`。原稿・事実確認はClaude／ChatGPT／Gemini、音声はGemini／ChatGPTのAPI、動画はSVGのスライドとffmpeg | 768MB・0.75 CPU |
+`cavok` の1つだけです（768MB・0.75 CPU）。収集、参考資料の検索、資料・動画の作成、AI予報士を1つのプロセスで動かします。ホストのポートは開けず、Caddyからだけ届きます。`bin/fetch-apps.sh` が `apps/OpenWeather` に取得し、`bin/up.sh` がVMでビルドします。ブラウザとVOICEVOXは載せません（`bin/check-config.sh` が止めます）。
 
-どちらもホストのポートを開けず、Caddyからだけ届きます。OpenWeatherはCIのイメージを出していないので、`bin/fetch-apps.sh` が `apps/OpenWeather` に取得し、`bin/up.sh` がVMでビルドします。
+データはボリューム `briefing-data` に置きます。名前は前の版のままです。画面で保存したAIのキー（`settings/keys.json`）を引き継ぐためです。
 
-## 無料枠に収めるための作り
+外へ出る通信: aviationweather.gov、www.jma.go.jp、www.data.jma.go.jp、www.mlit.go.jp、www.faa.gov、api.open-meteo.com、cyberjapandata.gsi.go.jp、選んだAIのAPI。
 
-A1の無料枠は2026年6月から2 OCPU・12GBに半減したと報じられていて、`chuck-1`（1 OCPU・6GB）と `ninegage-1`（1 OCPU・6GB）で使い切っています。そのため専用VMは作らず、`chuck-1` に載せます。
+## 作り直した版を出す順番
 
-1 OCPU・6GBにCHUCK・要件ナビ・BACCHUSと相乗りするため、動画はCHUCKの宇宙天気ブリーフィング（CHUCK-public- の `app/briefing.py`）と同じ軽い作りにします。ヘッドレスブラウザ（Chromium・Cesium）とVOICEVOXは載せません（`bin/check-config.sh` が止めます）。増えるメモリは上限で合計約1GBです。ブロック・ストレージは増えません。
+1. **先に、このリポジトリのPRをマージする。** OpenWeatherがまだ古いので `bin/check-config.sh` が止め、今のサイトはそのまま動き続けます。この間は、CHUCK・要件ナビ・BACCHUSの自動更新も待ちになります。
+2. **続けて、OpenWeatherのPRをマージする。** 5分以内の自動更新がビルドして切り替えます。最初のビルドは数分かかります。
+3. 起動して数分で、参考資料45件の取得が終わります。「資料」画面で件数を確かめます。
 
-## 初めて出すときの順番
+逆の順にすると、古いサイトの画面のファイルが先に消え、このリポジトリをマージするまでサイトが開けなくなります。
 
-1. OpenWeatherの航空気象（PR #1）と、軽い作りにした動画（PR #2）をmainにマージする。入っていないうちにこの構成をマージすると、`bin/check-config.sh` が止めるため、自動更新はCHUCK・要件ナビ・BACCHUSを含めて何も反映しなくなります（動いているものはそのまま動き続ける）。必ずOpenWeather側を先にマージしてください。
-2. この構成をマージする。自動更新が `apps/OpenWeather` を取得し、`env/cavok.env` を作り、ビルドして起動します。Caddyが `weather.` の証明書を取ります。
-3. VMで `env/cavok.env` に使うAIのキーを入れ、`docker compose up -d briefing` で読み直す。キーは所有者のMacの `~/.chuck-deploy/` にも控えます。キーがないうちは、定型文の原稿と字幕だけの動画になります。
+前の版の海日和のデータ（ボリューム `ocean-data`）と、前の版の動画（`briefing-data` の `briefings/`）は自動では消えません。要らなければ、所有者の確認のあとに消します。
+
+`env/cavok.env` の `BRIEFING_WRITER`・`BRIEFING_CHECKER`・`BRIEFING_TTS` は、`CAVOK_WRITER`・`CAVOK_CHECKER`・`CAVOK_VOICE` に変わりました。空のまま使っていれば、直すものはありません。
 
 ## 確かめ方
 
-- `https://weather.<CHUCK_DOMAIN>/` で海日和が開き、`/api/v1/status` が200
-- `/collector/` と `/briefing/` が認証なしで401、パスワード付きで200
-- `/api/v1/aviation-metar` が外から404（内部専用）
-- `/briefing/` で便を選んで動画を作り、MP4が再生できる
-- 動画を作っている間も `https://<CHUCK_DOMAIN>/` と要件ナビが応答し、`docker stats` でメモリに余裕がある
+- `https://weather.<CHUCK_DOMAIN>/` が、パスワードなしで401、ありで200
+- 飛行計画から資料を作り、気象図が並ぶ
+- AI予報士に質問し、図と解説が順に出る
+- 動画を作り、再生できる
+- その間も `https://<CHUCK_DOMAIN>/` と要件ナビが応答し、`docker stats` でメモリに余裕がある
 
 ## バックアップ
 
-毎日の `bin/backup.sh` が、`ocean-data` ボリュームを `ocean-data.tar.gz` として置きます（SQLiteはバックアップAPIで写し、公開の地点キャッシュは除く）。動画は収集データから作り直せるので含めません。
+毎日の `bin/backup.sh` が、収集データ・設定・参考資料の索引（自分で追加した資料を含む）を `cavok-data.tar.gz` に置きます。保存したAIのキー、資料、動画は入れません。資料は新しい30件だけを残す作りで、飛行計画から作り直せます。
 
 ## 利用条件
 
-航空気象の電文の原報は気象庁です。非商用でのみ運用します（OpenWeatherの `collector/LEGAL_REVIEW.md`）。動画は参考情報で、正式な航空気象情報・NOTAM・航行警報の代わりにはなりません。
+非商用でのみ運用します。提供元ごとの条件は、OpenWeatherの `docs/LEGAL_REVIEW.md` にあります。資料と動画は参考情報で、正式な航空気象情報・NOTAM・航行警報の代わりにはなりません。

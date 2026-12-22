@@ -15,8 +15,8 @@ if [ ! -f env/bacchus.env ]; then
 	echo "created env/bacchus.env"
 fi
 if [ ! -f env/cavok.env ]; then
-	# CAVOK's AI briefing videos (OpenWeather briefing/). An AI without a key is not offered; with no key at all the
-	# script is the fixed template and the video has subtitles only. Gemini can also be a key of a project without billing.
-	printf "ANTHROPIC_API_KEY=\nOPENAI_API_KEY=\nGEMINI_API_KEY=\n# Defaults per step; empty lets the app choose from the keys above.\nBRIEFING_WRITER=\nBRIEFING_CHECKER=\nBRIEFING_TTS=\n" > env/cavok.env
+	# CAVOK's AI. The keys can also be set on its settings screen, which wins over these. Without a key the documents
+	# hold the charts, reports, rules and reference passages only, and the videos have subtitles only.
+	printf "ANTHROPIC_API_KEY=\nOPENAI_API_KEY=\nGEMINI_API_KEY=\n# Defaults per step; empty lets the app choose from the keys above.\nCAVOK_WRITER=\nCAVOK_CHECKER=\nCAVOK_VOICE=\n" > env/cavok.env
 	echo "created env/cavok.env"
 fi
