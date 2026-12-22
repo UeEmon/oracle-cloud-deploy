@@ -16,9 +16,13 @@ project=$(docker compose config --format json | python3 -c "import json,sys;prin
 docker compose exec -T db pg_dump -U arn --format=custom arn > "$out/arn.pgdump"
 # Everything else: one archive per volume (Caddy's certificates are left out; they are issued again).
 snapshot() {
-	docker run --rm -v "$1:/src" -v "$PWD/backup/snapshot.py:/snapshot.py:ro" python:3.12-slim python -I /snapshot.py /src > "$out/$2.tar.gz"
+	volume=$1 name=$2
+	shift 2
+	docker run --rm -v "$volume:/src" -v "$PWD/backup/snapshot.py:/snapshot.py:ro" python:3.12-slim python -I /snapshot.py /src "$@" > "$out/$name.tar.gz"
 }
-# ocean-data: the collector (snapshot.py leaves out the public query points). Briefing videos are made again from it.
-for volume in hf-data gateway-data artifacts bacchus-data ocean-data; do snapshot "${project}_$volume" "$volume"; done
+for volume in hf-data gateway-data artifacts bacchus-data; do snapshot "${project}_$volume" "$volume"; done
+# CAVOK: its settings and reference library, with the owner's own uploads. The saved API keys (settings) are secrets, and
+# the briefings and videos belong to one flight and are deleted after a while anyway.
+snapshot "${project}_briefing-data" cavok-data settings documents briefings
 docker build --quiet --tag chuck-backup backup >/dev/null
 docker run --rm --network host -e BACKUP_BUCKET -e BACKUP_KEEP_DAYS -v "$out:/backup:ro" chuck-backup /backup "$(date -u +%Y-%m-%dT%H%M%SZ)"
