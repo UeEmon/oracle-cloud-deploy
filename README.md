@@ -144,4 +144,4 @@ journalctl -u chuck-backup.service -n 5  # 直近の結果
 
 ## CAVOK（航空気象ブリーフィング）
 
-`UeEmon/OpenWeather` のmainを既存の更新タイマーが取得し、このVMでビルドして `https://weather.<CHUCK_DOMAIN>` に配信します。コンテナは `cavok` の1つです。AIのキーは、画面の「設定」か `env/cavok.env` で入れます。構成・出す順番・確認手順は [docs/CAVOK.md](docs/CAVOK.md) を参照してください。
+`UeEmon/OpenWeather` のmainを既存の更新タイマーが取得し、このVMでビルドして `https://weather.<CHUCK_DOMAIN>` に配信します。コンテナは `cavok` の1つです。AIのキーは、利用者がそれぞれ画面の「設定」で入れます（`env/cavok.env` の値は、最初の管理者だけが使います）。構成・出す順番・確認手順は [docs/CAVOK.md](docs/CAVOK.md) を参照してください。
