@@ -23,6 +23,7 @@ snapshot() {
 for volume in hf-data gateway-data artifacts bacchus-data; do snapshot "${project}_$volume" "$volume"; done
 # CAVOK: its settings and reference library, with the owner's own uploads. The saved API keys (settings) are secrets, and
 # the briefings and videos belong to one flight and are deleted after a while anyway.
-snapshot "${project}_briefing-data" cavok-data settings documents briefings
+# The chart collection (atlas) is fetched again from the publisher.
+snapshot "${project}_briefing-data" cavok-data settings documents briefings atlas
 docker build --quiet --tag chuck-backup backup >/dev/null
 docker run --rm --network host -e BACKUP_BUCKET -e BACKUP_KEEP_DAYS -v "$out:/backup:ro" chuck-backup /backup "$(date -u +%Y-%m-%dT%H%M%SZ)"
