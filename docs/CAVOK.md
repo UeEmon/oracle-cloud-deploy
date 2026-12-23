@@ -10,7 +10,7 @@ CAVOK（UeEmon/OpenWeather）は、飛行計画から気象図・電文・参考
 
 `cavok` の1つだけです（768MB・0.75 CPU）。収集、参考資料の検索、資料・動画の作成、AI予報士を1つのプロセスで動かします。ホストのポートは開けず、Caddyからだけ届きます。`bin/fetch-apps.sh` が `apps/OpenWeather` に取得し、`bin/up.sh` がVMでビルドします。ブラウザとVOICEVOXは載せません（`bin/check-config.sh` が止めます）。
 
-データはボリューム `briefing-data` に置きます。名前は前の版のままです。画面で保存したAIのキー（`settings/keys.json`）を引き継ぐためです。
+データはボリューム `briefing-data` に置きます。名前は前の版のままです。画面で保存したAIのキー（`settings/keys.json`）を引き継ぐためです。「気象図」の画面の図（`atlas/`、100MB前後）は提供元から取り直せるので、バックアップに入れません。
 
 外へ出る通信: aviationweather.gov、www.jma.go.jp、www.data.jma.go.jp、www.mlit.go.jp、www.faa.gov、api.open-meteo.com、cyberjapandata.gsi.go.jp、選んだAIのAPI。
 
