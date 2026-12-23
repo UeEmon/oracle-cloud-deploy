@@ -11,7 +11,7 @@ Oracle Cloud（東京リージョン、A1は無料枠内）のVM 1台で、複�
 | CHUCK 位置ゲートウェイの試験シミュレーター（管制画面） | 同上 | `https://sim.<IP>.sslip.io` | Caddyのパスワード（CHUCK管理サイトと同じ）。サーバー内からゲートウェイへ送る |
 | 要件ナビ | UeEmon/ai-requirements-navigator | `https://arn.<IP>.sslip.io` | 要件ナビ自身のログイン（`AUTH_MODE=local`） |
 | BACCHUS-SYSTEM | UeEmon/BACCHUS-SYSTEM | `https://bacchus.<IP>.sslip.io` | 個人用はなし（ブラウザ内に保存）。共用は `env/bacchus.env` の `BACCHUS_USERS` のトークン |
-| CAVOK（航空気象ブリーフィングとAI予報士） | UeEmon/OpenWeather | `https://weather.<IP>.sslip.io` | 全体がCaddyのパスワード（CHUCK管理サイトと同じ） |
+| CAVOK（航空気象ブリーフィングとAI予報士） | UeEmon/OpenWeather | `https://weather.<IP>.sslip.io` | CAVOKの利用者ごとのログイン。最初の管理者を登録する `/setup` だけ、Caddyのパスワード（CHUCK管理サイトと同じ） |
 | Nine-Gage（Nゲージのレイアウト設計）・ステージング・ペーパークラフトジェネレーター（公開は「紙で作ろう」ページだけ）・共有サイト「みんなのレイアウト」 | UeEmon/Nine-Gage-Systems、UeEmon/ai-paper-modelar | 専用VM `ninegage-1`（[ninegage/README.md](ninegage/README.md)） | Nine-Gage自身のログイン |
 
 `<IP>` は予約済み公開IPのドットをハイフンにしたもの。独自ドメインがあれば置き換える。
@@ -78,7 +78,7 @@ docker compose down   # -v はデータと証明書を消すので使わない
 
 ## 自動更新
 
-`chuck-update.timer` が5分ごとに `bin/auto-update.sh` を動かします。このリポジトリを `git pull --ff-only` し、`bin/fetch-apps.sh` でCHUCKと要件ナビを取り込み、要件ナビのCIが公開したイメージを `docker compose pull app` で取得し、前回の反映から何か（コミットまたは要件ナビのイメージ）が変わっていれば `bin/check-config.sh` のあとに `bin/up.sh` します。設定チェックに失敗したときは反映せず、次の回にやり直します。反映した版は `.deployed` に記録します。
+`chuck-update.timer` が5分ごとに `bin/auto-update.sh` を動かします。このリポジトリを `git pull --ff-only` し、`bin/fetch-apps.sh` でCHUCKと要件ナビを取り込み、要件ナビのCIが公開したイメージを `docker compose pull app` で取得し、前回の反映から何か（コミットまたは要件ナビのイメージ）が変わっていれば `bin/check-config.sh` のあとに `bin/up.sh` します。設定チェックに失敗したときは反映せず、次の回にやり直します。反映した版は `.deployed` に記録します。反映のあとは、使われなくなったイメージと、3日以上使われていないDockerのビルドキャッシュ（`docker builder prune --filter until=72h`）を消します。
 
 ```sh
 sudo cp systemd/chuck-update.* /etc/systemd/system/
@@ -111,7 +111,7 @@ journalctl -u chuck-cost.service -n 5    # 直近の結果
 | `hf-data.tar.gz`、`gateway-data.tar.gz` | CHUCKの計算結果・寄付台帳・位置情報（SQLiteはバックアップAPIで一貫した写しを取る） |
 | `artifacts.tar.gz` | 要件ナビの成果物ファイル |
 | `bacchus-data.tar.gz` | BACCHUSの在庫 |
-| `cavok-data.tar.gz` | CAVOKの収集データ・設定・参考資料の索引。保存したAIのキー、資料、動画は含めない |
+| `cavok-data.tar.gz` | CAVOKの利用者・収集データ・設定・参考資料の索引。保存したAIのキー、資料、動画は含めない |
 
 秘密の値（`.env`、`env/*.env`）とCaddyの証明書は含めない。秘密の値の控えは所有者のMacの `~/.chuck-deploy` にある。
 
@@ -144,4 +144,4 @@ journalctl -u chuck-backup.service -n 5  # 直近の結果
 
 ## CAVOK（航空気象ブリーフィング）
 
-`UeEmon/OpenWeather` のmainを既存の更新タイマーが取得し、このVMでビルドして `https://weather.<CHUCK_DOMAIN>` に配信します。コンテナは `cavok` の1つです。AIのキーは、画面の「設定」か `env/cavok.env` で入れます。構成・出す順番・確認手順は [docs/CAVOK.md](docs/CAVOK.md) を参照してください。
+`UeEmon/OpenWeather` のmainを既存の更新タイマーが取得し、このVMでビルドして `https://weather.<CHUCK_DOMAIN>` に配信します。コンテナは `cavok` の1つです。AIのキーは、利用者がそれぞれ画面の「設定」で入れます（`env/cavok.env` の値は、最初の管理者だけが使います）。構成・出す順番・確認手順は [docs/CAVOK.md](docs/CAVOK.md) を参照してください。

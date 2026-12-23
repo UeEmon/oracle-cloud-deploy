@@ -4,15 +4,40 @@ CAVOK（UeEmon/OpenWeather）は、飛行計画から気象図・電文・参考
 
 | URL | 内容 | ログイン |
 |---|---|---|
-| `https://weather.<CHUCK_DOMAIN>/` | 全ての画面 | CHUCK管理サイトと同じパスワード（電文を公開しないためと、AIの利用料がかかるため） |
+| `https://weather.<CHUCK_DOMAIN>/` | 全ての画面 | CAVOKの利用者ごとのログイン |
+| `https://weather.<CHUCK_DOMAIN>/setup` | 最初の管理者の登録（1回だけ） | CHUCK管理サイトと同じパスワード（知らない人が先に管理者にならないため） |
 
 ## コンテナ
 
 `cavok` の1つだけです（768MB・0.75 CPU）。収集、参考資料の検索、資料・動画の作成、AI予報士を1つのプロセスで動かします。ホストのポートは開けず、Caddyからだけ届きます。`bin/fetch-apps.sh` が `apps/OpenWeather` に取得し、`bin/up.sh` がVMでビルドします。ブラウザとVOICEVOXは載せません（`bin/check-config.sh` が止めます）。
 
-データはボリューム `briefing-data` に置きます。名前は前の版のままです。画面で保存したAIのキー（`settings/keys.json`）を引き継ぐためです。「気象図」の画面の図（`atlas/`、100MB前後）は提供元から取り直せるので、バックアップに入れません。
+データはボリューム `briefing-data` に置きます。名前は前の版のままです。画面で保存したAIのキー（`settings/`、利用者ごと）を引き継ぐためです。「気象図」の画面の図（`atlas/`、100MB前後）は提供元から取り直せるので、バックアップに入れません。
 
-外へ出る通信: aviationweather.gov、www.jma.go.jp、www.data.jma.go.jp、www.mlit.go.jp、www.faa.gov、laws.e-gov.go.jp（法令の条文）、safetyp.cab.mlit.go.jp（航空局の通達）、api.open-meteo.com、cyberjapandata.gsi.go.jp、msearch.gsi.go.jp（場外離着陸場の住所検索を押したときだけ）、選んだAIのAPI。
+外へ出る通信: aviationweather.gov、www.jma.go.jp、www.data.jma.go.jp、www.mlit.go.jp、www.faa.gov、laws.e-gov.go.jp（法令の条文）、safetyp.cab.mlit.go.jp（航空局の通達）、api.open-meteo.com、cyberjapandata.gsi.go.jp、msearch.gsi.go.jp（場外離着陸場の住所検索を押したときだけ）、選んだAIのAPI、smtp.email.ap-tokyo-1.oci.oraclecloud.com（確認メール）。
+
+## 利用者ごとのログインに切り替える順番（2026-12-24）
+
+1. **先に、OpenWeatherのPRをマージする。** 5分以内の自動更新で切り替わります。この時点では、今までのパスワードも残っています。
+2. `https://weather.<CHUCK_DOMAIN>/setup` で、最初の管理者を登録する。
+3. **次に、このリポジトリのPRをマージする。** 今までのパスワードが `/setup` だけになります。先にマージしても、ログインのない版は `bin/check-config.sh` が止めるので公開されません（その間、ほかのアプリの自動更新も待ちになります）。
+4. 下のメールの設定を入れる。入れるまでは、管理者だけが使え、新しい登録は受け付けません。
+
+### メール（OCI Email Delivery）
+
+Nine-Gageと同じ送信元を使います（[ninegage/README.md](../ninegage/README.md) の「メール」）。`env/cavok.env` に次の2行を足し、`bin/up.sh` を動かします。`CAVOK_SMTP_URL` の値は、`ninegage-1` の `env/ninegage.env` にある `NINEGAGE_SMTP_URL` と同じです。
+
+```
+CAVOK_SMTP_URL=smtp://<SMTPユーザー名>:<SMTPパスワード>@smtp.email.ap-tokyo-1.oci.oraclecloud.com:587
+CAVOK_MAIL_FROM=CAVOK <noreply@senrolab.com>
+```
+
+### ログインできなくなったとき
+
+メールが使えないときは、VMで次を実行し、出たリンクを1時間以内に開いてパスワードを決め直します。
+
+```sh
+docker compose exec cavok python -m cavok.users link メールアドレス
+```
 
 ## 作り直した版を出す順番
 
@@ -28,7 +53,9 @@ CAVOK（UeEmon/OpenWeather）は、飛行計画から気象図・電文・参考
 
 ## 確かめ方
 
-- `https://weather.<CHUCK_DOMAIN>/` が、パスワードなしで401、ありで200
+- ログインしないで `https://weather.<CHUCK_DOMAIN>/` を開くと、ログイン画面に移る。`/api/documents` は401
+- `/setup` は、CHUCK管理サイトのパスワードなしで401
+- 別のメールアドレスで登録し、確認メールが届き、承認すると使える
 - 飛行計画から資料を作り、気象図が並ぶ
 - AI予報士に質問し、図と解説が順に出る
 - 動画を作り、再生できる
@@ -36,7 +63,7 @@ CAVOK（UeEmon/OpenWeather）は、飛行計画から気象図・電文・参考
 
 ## バックアップ
 
-毎日の `bin/backup.sh` が、収集データ・設定・参考資料の索引（自分で追加した資料を含む）を `cavok-data.tar.gz` に置きます。保存したAIのキー、資料、動画は入れません。資料は新しい30件だけを残す作りで、飛行計画から作り直せます。
+毎日の `bin/backup.sh` が、利用者（メールアドレスとパスワードのハッシュ）・収集データ・設定・参考資料の索引（自分で追加した資料を含む）を `cavok-data.tar.gz` に置きます。保存したAIのキー、資料、動画は入れません。資料は利用者ごとに新しい30件だけを残す作りで、飛行計画から作り直せます。
 
 ## 利用条件
 

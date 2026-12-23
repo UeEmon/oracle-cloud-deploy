@@ -108,10 +108,10 @@ bacchus.{$CHUCK_DOMAIN} {
 	reverse_proxy bacchus:8000
 }
 
-# CAVOK (UeEmon/OpenWeather). The whole site needs the CHUCK admin password: the reports may not be republished and
-# AI calls cost money. Host is passed through for its same-origin check.
+# CAVOK (UeEmon/OpenWeather) has its own logins (bin/check-config.sh refuses a version without them). Only /setup, which
+# makes the first administrator, needs the CHUCK admin password. Host is passed through for its same-origin check.
 weather.{$CHUCK_DOMAIN} {
-	basic_auth {
+	basic_auth /setup {
 		{$CHUCK_USER} {$CHUCK_PASSWORD_HASH}
 	}
 	encode gzip
