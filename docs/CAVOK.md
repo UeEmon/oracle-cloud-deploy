@@ -39,6 +39,14 @@ CAVOK_MAIL_FROM=CAVOK <noreply@senrolab.com>
 docker compose exec cavok python -m cavok.users link メールアドレス
 ```
 
+## 寄付（GitHub Sponsors）
+
+CHUCKと同じページ（`.env` の `CHUCK_DONATION_URL`）への案内を、CAVOKの各画面の一番下と「設定」画面に出します。空にすると、両方のサイトで案内が消えます。
+
+- GitHub Sponsorsの寄付はアカウントに届き、どのサイトからの寄付かは分かりません。記録と、運営費に対するメーターは、これまでどおりCHUCKに1つだけ置きます。同じVMの請求額を使うので、CAVOKの分も含みます。
+- 寄付に対価は付けません。会員制にすると、CAVOKが使うOpen-Meteoの無料APIの条件（非商用）から外れます。
+- GitHub Sponsorsの紹介文に、CAVOKの運営費にも充てることを書いておきます（所有者がGitHubの画面で直します）。
+
 ## 作り直した版を出す順番
 
 1. **先に、このリポジトリのPRをマージする。** OpenWeatherがまだ古いので `bin/check-config.sh` が止め、今のサイトはそのまま動き続けます。この間は、CHUCK・要件ナビ・BACCHUSの自動更新も待ちになります。
