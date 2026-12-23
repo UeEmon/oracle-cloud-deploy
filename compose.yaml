@@ -18,13 +18,17 @@ include:
 
 services:
   # CAVOK (UeEmon/OpenWeather): collection, reference library, briefings, videos and the AI forecaster in one process.
-  # It has no login of its own: only Caddy reaches it, behind the admin password (AI calls cost money).
+  # It has its own logins. Only Caddy reaches it, because the app trusts the proxy's X-Forwarded-* headers.
   # Slides are SVG and ffmpeg, speech comes from the Gemini / OpenAI APIs; no browser and no local speech engine.
   cavok:
     build: ./apps/OpenWeather
     expose:
       - "8080"
+    # AI keys, and the mail for sign-up (CAVOK_SMTP_URL, CAVOK_MAIL_FROM).
     env_file: env/cavok.env
+    environment:
+      # The address in the links of its mails. Fixed here so a forged Host header cannot change it.
+      CAVOK_URL: "https://weather.${CHUCK_DOMAIN}"
     volumes:
       # The name is from the first version. The API keys saved on its screen live here, so it is kept.
       - briefing-data:/data

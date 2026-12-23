@@ -2,9 +2,9 @@
 # Refuse to start if a public app would come up with development settings.
 set -eu
 cd "$(dirname "$0")/.."
-# Refuse an empty or old OpenWeather checkout (from before CAVOK was rebuilt) instead of serving a broken site.
-for asset in Dockerfile requirements.txt cavok/server.py cavok/library.json web/index.html web/document.js; do
-	[ -s "apps/OpenWeather/$asset" ] || { echo "Missing apps/OpenWeather/$asset; merge the rebuilt CAVOK in OpenWeather and run bin/fetch-apps.sh" >&2; exit 1; }
+# Refuse an empty or old OpenWeather checkout. Without cavok/users.py it has no login, and Caddy would open it to everybody.
+for asset in Dockerfile requirements.txt cavok/server.py cavok/library.json web/index.html web/document.js cavok/users.py web/login.js; do
+	[ -s "apps/OpenWeather/$asset" ] || { echo "Missing apps/OpenWeather/$asset; merge the CAVOK with logins in OpenWeather and run bin/fetch-apps.sh" >&2; exit 1; }
 done
 config=$(docker compose config --format json)
 check() {
@@ -27,7 +27,7 @@ web=$(printf '%s' "$config" | python3 -c "import json,sys;print(' '.join(str(p.g
 # The gateway simulator has no login: only Caddy (with the admin password) may reach it.
 simports=$(printf '%s' "$config" | python3 -c "import json,sys;print(len(json.load(sys.stdin)['services'].get('gateway-simulator',{}).get('ports') or []))")
 [ "$simports" = 0 ] || { echo "gateway-simulator must not publish ports; it is reached only through Caddy" >&2; exit 1; }
-# CAVOK has no login: only Caddy (with the admin password) may reach it.
+# CAVOK trusts the proxy's headers and leaves /setup to Caddy's password: only Caddy may reach it.
 n=$(printf '%s' "$config" | python3 -c "import json,sys;print(len(json.load(sys.stdin)['services']['cavok'].get('ports') or []))")
 [ "$n" = 0 ] || { echo "cavok must not publish ports; it is reached only through Caddy" >&2; exit 1; }
 # No headless browser and no local speech engine on this 1 OCPU / 6GB VM.
