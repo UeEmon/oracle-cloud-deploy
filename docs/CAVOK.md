@@ -13,7 +13,7 @@ CAVOK（UeEmon/OpenWeather）は、飛行計画から気象図・電文・参考
 
 データはボリューム `briefing-data` に置きます。名前は前の版のままです。画面で保存したAIのキー（`settings/`、利用者ごと）を引き継ぐためです。「気象図」の画面の図（`atlas/`、100MB前後）は提供元から取り直せるので、バックアップに入れません。
 
-外へ出る通信: aviationweather.gov、www.jma.go.jp、www.data.jma.go.jp、www.mlit.go.jp、www.faa.gov、api.open-meteo.com、cyberjapandata.gsi.go.jp、msearch.gsi.go.jp（場外離着陸場の住所検索を押したときだけ）、選んだAIのAPI、smtp.email.ap-tokyo-1.oci.oraclecloud.com（確認メール）。
+外へ出る通信: aviationweather.gov、www.jma.go.jp、www.data.jma.go.jp、www.mlit.go.jp、www.faa.gov、laws.e-gov.go.jp（法令の条文）、safetyp.cab.mlit.go.jp（航空局の通達）、api.open-meteo.com、cyberjapandata.gsi.go.jp、msearch.gsi.go.jp（場外離着陸場の住所検索を押したときだけ）、選んだAIのAPI、smtp.email.ap-tokyo-1.oci.oraclecloud.com（確認メール）。
 
 ## 利用者ごとのログインに切り替える順番（2026-12-24）
 
