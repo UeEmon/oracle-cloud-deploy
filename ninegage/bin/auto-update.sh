@@ -21,6 +21,8 @@ main() {
 	bin/up.sh
 	printf '%s\n' "$state" > .deployed
 	docker image prune -f >/dev/null
+	# Build cache grows with every rebuild (27 GB on chuck-1 by 2026-12); keep only what the last 3 days used.
+	docker builder prune -f --filter until=72h >/dev/null
 	echo "deployed"
 }
 main

@@ -78,7 +78,7 @@ docker compose down   # -v はデータと証明書を消すので使わない
 
 ## 自動更新
 
-`chuck-update.timer` が5分ごとに `bin/auto-update.sh` を動かします。このリポジトリを `git pull --ff-only` し、`bin/fetch-apps.sh` でCHUCKと要件ナビを取り込み、要件ナビのCIが公開したイメージを `docker compose pull app` で取得し、前回の反映から何か（コミットまたは要件ナビのイメージ）が変わっていれば `bin/check-config.sh` のあとに `bin/up.sh` します。設定チェックに失敗したときは反映せず、次の回にやり直します。反映した版は `.deployed` に記録します。
+`chuck-update.timer` が5分ごとに `bin/auto-update.sh` を動かします。このリポジトリを `git pull --ff-only` し、`bin/fetch-apps.sh` でCHUCKと要件ナビを取り込み、要件ナビのCIが公開したイメージを `docker compose pull app` で取得し、前回の反映から何か（コミットまたは要件ナビのイメージ）が変わっていれば `bin/check-config.sh` のあとに `bin/up.sh` します。設定チェックに失敗したときは反映せず、次の回にやり直します。反映した版は `.deployed` に記録します。反映のあとは、使われなくなったイメージと、3日以上使われていないDockerのビルドキャッシュ（`docker builder prune --filter until=72h`）を消します。
 
 ```sh
 sudo cp systemd/chuck-update.* /etc/systemd/system/
