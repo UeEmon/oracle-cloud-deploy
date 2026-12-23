@@ -11,7 +11,7 @@ Oracle Cloud（東京リージョン、A1は無料枠内）のVM 1台で、複�
 | CHUCK 位置ゲートウェイの試験シミュレーター（管制画面） | 同上 | `https://sim.<IP>.sslip.io` | Caddyのパスワード（CHUCK管理サイトと同じ）。サーバー内からゲートウェイへ送る |
 | 要件ナビ | UeEmon/ai-requirements-navigator | `https://arn.<IP>.sslip.io` | 要件ナビ自身のログイン（`AUTH_MODE=local`） |
 | BACCHUS-SYSTEM | UeEmon/BACCHUS-SYSTEM | `https://bacchus.<IP>.sslip.io` | 個人用はなし（ブラウザ内に保存）。共用は `env/bacchus.env` の `BACCHUS_USERS` のトークン |
-| CAVOK（航空気象ブリーフィングとAI予報士） | UeEmon/OpenWeather | `https://weather.<IP>.sslip.io` | 全体がCaddyのパスワード（CHUCK管理サイトと同じ） |
+| CAVOK（航空気象ブリーフィングとAI予報士） | UeEmon/OpenWeather | `https://weather.<IP>.sslip.io` | CAVOKの利用者ごとのログイン。最初の管理者を登録する `/setup` だけ、Caddyのパスワード（CHUCK管理サイトと同じ） |
 | Nine-Gage（Nゲージのレイアウト設計）・ステージング・ペーパークラフトジェネレーター（公開は「紙で作ろう」ページだけ）・共有サイト「みんなのレイアウト」 | UeEmon/Nine-Gage-Systems、UeEmon/ai-paper-modelar | 専用VM `ninegage-1`（[ninegage/README.md](ninegage/README.md)） | Nine-Gage自身のログイン |
 
 `<IP>` は予約済み公開IPのドットをハイフンにしたもの。独自ドメインがあれば置き換える。
@@ -111,7 +111,7 @@ journalctl -u chuck-cost.service -n 5    # 直近の結果
 | `hf-data.tar.gz`、`gateway-data.tar.gz` | CHUCKの計算結果・寄付台帳・位置情報（SQLiteはバックアップAPIで一貫した写しを取る） |
 | `artifacts.tar.gz` | 要件ナビの成果物ファイル |
 | `bacchus-data.tar.gz` | BACCHUSの在庫 |
-| `cavok-data.tar.gz` | CAVOKの収集データ・設定・参考資料の索引。保存したAIのキー、資料、動画は含めない |
+| `cavok-data.tar.gz` | CAVOKの利用者・収集データ・設定・参考資料の索引。保存したAIのキー、資料、動画は含めない |
 
 秘密の値（`.env`、`env/*.env`）とCaddyの証明書は含めない。秘密の値の控えは所有者のMacの `~/.chuck-deploy` にある。
 
