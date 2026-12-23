@@ -29,6 +29,8 @@ services:
     environment:
       # The address in the links of its mails. Fixed here so a forged Host header cannot change it.
       CAVOK_URL: "https://weather.${CHUCK_DOMAIN}"
+      # The same GitHub Sponsors page as CHUCK: donations go to the account, not to one site.
+      CAVOK_SPONSOR_URL: "${CHUCK_DONATION_URL:-}"
     volumes:
       # The name is from the first version. The API keys saved on its screen live here, so it is kept.
       - briefing-data:/data
