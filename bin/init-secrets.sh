@@ -17,6 +17,6 @@ fi
 if [ ! -f env/cavok.env ]; then
 	# CAVOK's AI. Everybody sets their own keys on its settings screen; these are only for the first administrator. Without a key the documents
 	# hold the charts, reports, rules and reference passages only, and the videos have subtitles only.
-	printf "ANTHROPIC_API_KEY=\nOPENAI_API_KEY=\nGEMINI_API_KEY=\n# Defaults per step; empty lets the app choose from the keys above.\nCAVOK_WRITER=\nCAVOK_CHECKER=\nCAVOK_VOICE=\n# Sign-up and password reset mail (docs/CAVOK.md). Empty means both are closed.\nCAVOK_SMTP_URL=\nCAVOK_MAIL_FROM=\n" > env/cavok.env
+	printf "ANTHROPIC_API_KEY=\nOPENAI_API_KEY=\nGEMINI_API_KEY=\n# Defaults per step; empty lets the app choose from the keys above.\nCAVOK_WRITER=\nCAVOK_CHECKER=\nCAVOK_VOICE=\n# Sign-up and password reset mail (docs/CAVOK.md). Empty means both are closed.\nCAVOK_SMTP_URL=\nCAVOK_MAIL_FROM=\n# Share of donations for donors (docs/CAVOK.md). Empty means off.\nCAVOK_SPONSORS_WEBHOOK_SECRET=\nCAVOK_SENROLAB_SECRET=\n" > env/cavok.env
 	echo "created env/cavok.env"
 fi
