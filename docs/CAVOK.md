@@ -44,7 +44,8 @@ docker compose exec cavok python -m cavok.users link メールアドレス
 CHUCKと同じページ（`.env` の `CHUCK_DONATION_URL`）への案内を、CAVOKの各画面の一番下と「設定」画面に出します。空にすると、両方のサイトで案内が消えます。
 
 - GitHub Sponsorsの寄付はアカウントに届き、どのサイトからの寄付かは分かりません。記録と、運営費に対するメーターは、これまでどおりCHUCKに1つだけ置きます。同じVMの請求額を使うので、CAVOKの分も含みます。
-- 寄付に対価は付けません。会員制にすると、CAVOKが使うOpen-Meteoの無料APIの条件（非商用）から外れます。
+- 寄付額の一部（既定75%）を寄付した本人のAI利用枠として返す機能は、2026-12-25から保留中です。今は寄付に対価は付けません。再開すると、寄付した人は、CAVOKの「設定」画面で、SenroLabとCAVOKのどちらか一方を選べます。再開の前に確かめることは、OpenWeatherの `docs/LEGAL_REVIEW.md` にあります。
+- 再開に要る秘密の値は `env/cavok.env` の `CAVOK_SPONSORS_WEBHOOK_SECRET`（GitHub Sponsorsに登録するWebhook `https://weather.<CHUCK_DOMAIN>/api/sponsors/webhook` のSecret）と、`CAVOK_SENROLAB_SECRET`（`ninegage-1` の `env/ninegage.env` の `NINEGAGE_CAVOK_SECRET` と同じ値）です。控えは所有者のMacの `~/.chuck-deploy/` にあります。両方のファイルで行をコメントにしてあります。再開は、コメントを外して両方のVMで `bin/up.sh` を動かします。
 - GitHub Sponsorsの紹介文に、CAVOKの運営費にも充てることを書いておきます（所有者がGitHubの画面で直します）。
 
 ## 作り直した版を出す順番
