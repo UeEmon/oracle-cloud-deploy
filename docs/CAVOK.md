@@ -43,7 +43,7 @@ CAVOK_MAIL_FROM=CAVOK <noreply@ueemon.com>
 
 | 種類 | 名前 | 値 |
 |---|---|---|
-| CNAME | `<セレクター>._domainkey` | OCIの画面に出る値 |
+| CNAME | `<セレクター>._domainkey`（今は `ueemon-tokyo-20261226`） | OCIの画面に出る値 |
 | TXT（SPF） | `@` | `v=spf1 include:ap.rp.oracleemaildelivery.com ~all` |
 | TXT（DMARC） | `_dmarc` | `v=DMARC1; p=none` |
 
