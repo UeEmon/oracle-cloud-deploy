@@ -155,3 +155,9 @@ bacchus.168-110-7-225.sslip.io {
 weather.168-110-7-225.sslip.io {
 	redir https://{$CAVOK_DOMAIN}{uri} permanent
 }
+
+# The address of 要件ナビ before arn.ueemon.com (until 2026-12-26): keep old links and bookmarks working.
+# ARN_DOMAIN must no longer be arn.168-110-7-225.sslip.io, or this name would be defined twice.
+arn.168-110-7-225.sslip.io {
+	redir https://{$ARN_DOMAIN}{uri} permanent
+}
