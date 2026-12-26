@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate ninegage/caddy/Caddyfile
         run: |
           hash=$(docker run --rm caddy:2.11.9 caddy hash-password --plaintext check-only)
@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check ninegage/compose.yaml with bin/check-config.sh
         working-directory: ninegage
         run: |
