@@ -1,4 +1,4 @@
-# PR と main への push で、Nine-Gage の VM の Caddyfile が Caddy に読めるかを確かめる（本番と同じ caddy:2.8.4）。
+# PR と main への push で、Nine-Gage の VM の Caddyfile が Caddy に読めるかを確かめる（本番と同じ caddy:2.11.9）。
 name: Check
 
 # どちらの試験も ninegage/ しか見ないので、ほかの場所だけの変更では動かさない
@@ -29,13 +29,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate ninegage/caddy/Caddyfile
         run: |
-          hash=$(docker run --rm caddy:2.8.4 caddy hash-password --plaintext check-only)
+          hash=$(docker run --rm caddy:2.11.9 caddy hash-password --plaintext check-only)
           docker run --rm \
             -e NINEGAGE_DOMAIN=192-0-2-1.sslip.io \
             -e NINEGAGE_STAGING_USER=check \
             -e NINEGAGE_STAGING_PASSWORD_HASH="$hash" \
             -v "$PWD/ninegage/caddy:/etc/caddy:ro" \
-            caddy:2.8.4 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+            caddy:2.11.9 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
   # compose.yaml と bin/check-config.sh の決まりが合っているかを、使い捨ての鍵で確かめる（VM の鍵は使わない）
   config:

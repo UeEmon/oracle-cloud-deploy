@@ -195,7 +195,7 @@ services:
         max-file: "3"
 
   https-proxy:
-    image: caddy:2.8.4
+    image: caddy:2.11.9
     ports:
       - "80:80"
       - "443:443"

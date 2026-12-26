@@ -86,7 +86,7 @@ CHUCKのVM（`chuck-1`）で動いている本番のユーザーとAI設定を�
 
 ## バックアップ
 
-`ninegage-backup.timer` が毎日3:30（JST）ごろに `bin/backup.sh` を動かします。アプリの `scripts/backup.mjs` がSQLiteの一貫した写しを取り、`NINEGAGE_BACKUP_KEY` で暗号化したものを、Object Storageの `chuck-backups/ninegage/<日時>/ninegage.ngbak` に置きます。`BACKUP_KEEP_DAYS`（既定14日）より古いものは消えます。ステージングは対象外です。
+`ninegage-backup.timer` が毎日3:30（JST）ごろに `bin/backup.sh` を動かします。アプリの `scripts/backup.mjs` がSQLiteの一貫した写しを取り、`NINEGAGE_BACKUP_KEY` で暗号化したものを、Object Storageの `chuck-backups/ninegage/<日時>/ninegage.ngbak` に置きます。ターミナルとトレインデポも、同じ鍵と形式で暗号化して `terminal.ngbak`・`depot.ngbak` として並べます（2026-12-26より前のものは、暗号化していない `.sqlite`）。`BACKUP_KEEP_DAYS`（既定14日）より古いものは消えます。ステージングは対象外です。
 
 戻すときは、ファイルを取り出し、アプリのリポジトリで次を実行します。
 
@@ -135,7 +135,7 @@ Nine-Gage-Systemsのリポジトリ変数 `NINEGAGE_HEALTH_URL` に `https://<NI
 レイアウトを投稿・共有し、投稿どうしをボードの端の線路でつなぐサイト（Nine-Gage-Systems の `terminal/`、[terminal/README.md](https://github.com/UeEmon/Nine-Gage-Systems/blob/main/terminal/README.md)）を、2026-11-18に別コンテナ `terminal` として加えました。イメージはCIの `ghcr.io/ueemon/nine-gage-terminal:stable`（プラットフォームと同じく、タグ `v*` を付けたときに作られる。`.env` の `TERMINAL_TAG` で戻せる）で、メモリ384MB・0.5 CPUに制限しています。
 
 - 専用のDockerネットワーク `terminal-edge` をCaddyとだけ共有し、本番・ステージング・ペーパークラフトには届きません。ホストのポートも開けません。
-- データはボリューム `ninegage_share-data`（改名前の名前のまま。compose では `terminal-data`）の `terminal.sqlite`（改名前の `share.sqlite` は、ターミナルが起動時に名前を変える）。毎日のバックアップで `terminal.sqlite` として一緒に置きます（中身は公開の投稿と SenroLab のユーザー名だけなので暗号化はしない）。
+- データはボリューム `ninegage_share-data`（改名前の名前のまま。compose では `terminal-data`）の `terminal.sqlite`（改名前の `share.sqlite` は、ターミナルが起動時に名前を変える）。毎日のバックアップで、暗号化した `terminal.ngbak` として一緒に置きます（確認待ちの動画の情報や、送った人が18歳未満かどうかも入っているため）。
 - ログインはパスワードを持たず、本番が署名した合図で受け取ります。鍵は `env/terminal-link.env` の `SENROLAB_TERMINAL_SECRET`（本番とターミナルの両方が読む）と、ターミナルだけの `env/terminal.env` の `TERMINAL_SESSION_SECRET`。どちらも `bin/init-secrets.sh` がなければ作ります（自動更新でも呼ばれる）。ステージングには渡しません。
 - 本番の `SENROLAB_TERMINAL_URL`（`https://terminal.<NINEGAGE_DOMAIN>`）と、ターミナルの `SENROLAB_URL`（`https://<NINEGAGE_DOMAIN>`）は `compose.yaml` で固定し、`bin/check-config.sh` が確かめます。
 
@@ -150,7 +150,7 @@ Nine-Gage-Systemsのリポジトリ変数 `NINEGAGE_HEALTH_URL` に `https://<NI
 自分で作った RealTrainMod の車両を投稿し、3Dで見たり、本番の RTM車両管理に読み込んだりできるサイト（Nine-Gage-Systems の `depot/`、[depot/README.md](https://github.com/UeEmon/Nine-Gage-Systems/blob/main/depot/README.md)）を、2026-12-02に別コンテナ `depot` として加えました。イメージはCIの `ghcr.io/ueemon/nine-gage-depot:stable`（タグ `v*` を付けたときに作られる。`.env` の `DEPOT_TAG` で戻せる）で、メモリ512MB（送られた車両パックを確かめるときに展開するため）・0.5 CPUに制限しています。
 
 - 専用のDockerネットワーク `depot-edge` をCaddyとだけ共有します。ホストのポートは開けません。
-- データはボリューム `ninegage_depot-data` の `depot.sqlite`（車両の一覧・通報・投稿できないファイル）と、車両パック（`packs/`、1つ20MBまで）・絵（`thumbs/`）。毎日のバックアップには `depot.sqlite` だけを `depot.sqlite` として置きます（車両パックは投稿した人のファイルなので置かない）。
+- データはボリューム `ninegage_depot-data` の `depot.sqlite`（車両の一覧・通報・投稿できないファイル）と、車両パック（`packs/`、1つ20MBまで）・絵（`thumbs/`）。毎日のバックアップには `depot.sqlite` だけを、暗号化した `depot.ngbak` として置きます（車両パックは投稿した人のファイルなので置かない）。
 - ログインはターミナルと同じしくみで、鍵は `env/depot-link.env` の `SENROLAB_DEPOT_SECRET`（本番とトレインデポの両方が読む。ターミナルとは別の値）と、トレインデポだけの `env/depot.env` の `DEPOT_SESSION_SECRET`。どちらも `bin/init-secrets.sh` がなければ作ります。ステージングには渡しません。
 - Caddy は `/api/uploads` だけ本文を21MBまで受け付け、ほかは1MBまで。本番（`platform.`）の CSP の `connect-src` に、RTM車両管理が車両を受け取る `https://depot.<NINEGAGE_DOMAIN>/api/vehicles/` を足しています。
 - 本番の `SENROLAB_DEPOT_URL`（`https://depot.<NINEGAGE_DOMAIN>`）と、トレインデポの `SENROLAB_URL`（`https://platform.<NINEGAGE_DOMAIN>`）は `compose.yaml` で固定し、`bin/check-config.sh` が確かめます。

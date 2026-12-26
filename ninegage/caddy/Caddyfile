@@ -4,8 +4,10 @@
 # No framing, scripts from itself (Next.js needs inline scripts and styles), drawings and recordings as data:/blob:.
 # The first import argument is the allowlist for browser connections on each host.
 (ninegage_headers) {
+	# On its own, because "-Server" below makes that block wait for the app's answer: an answer Caddy makes itself (staging's
+	# password prompt, an error while the app restarts) went out without HSTS.
+	header Strict-Transport-Security "max-age=31536000"
 	header {
-		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		Referrer-Policy same-origin
 		X-Frame-Options DENY
@@ -95,8 +97,8 @@ depot.{$NINEGAGE_DOMAIN} {
 # /v1/ API (token) stay inside. The page sets its own stricter CSP; these headers add the rest.
 papercraft.{$NINEGAGE_DOMAIN} {
 	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
 	header {
-		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
 		X-Frame-Options DENY

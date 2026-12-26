@@ -1,0 +1,11 @@
+version: 2
+updates:
+  # 入口の Caddy の更新を見落とさないように（ほかのイメージは各アプリの CI が作る :stable）
+  - package-ecosystem: docker-compose
+    directory: /ninegage
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
