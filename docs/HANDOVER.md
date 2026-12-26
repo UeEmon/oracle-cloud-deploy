@@ -27,6 +27,7 @@
 - 2026-12-25、所有者の指示で、GitHub Sponsorsの寄付額の75%を寄付した本人のAI利用枠として返す。SenroLabと同じ率にし、本人がSenroLabかCAVOKのどちらか一方を選ぶ（docs/CAVOK.md の「寄付」）。同日の夕方、所有者の指示でCAVOK側の還元を保留にする。SenroLabの還元はそのまま続ける。
 - 2026-12-26、所有者がドメイン `ueemon.com` を取得。CAVOKを `cavok.ueemon.com` でも開けるようにする（docs/CAVOK.md の「アドレス」）。前からのアドレスも残す。ほかのサイトのアドレスは変えない。
 - 2026-12-26、所有者の指示で、CHUCKを `chuck.ueemon.com` へ移す。DNS（Aレコード: `chuck`・`*.chuck` → `chuck-1` 168.110.7.225、DNSのみ）を設定し、`.env` の `CHUCK_DOMAIN` を `chuck.ueemon.com` に、`CHUCK_SITE_URL` を `https://chuck.ueemon.com` にした。古い `168-110-7-225.sslip.io` 系（arn を除く）は新しい名前へ転送する。要件ナビ（`ARN_DOMAIN`）は変えていない。
+- 2026-12-26、所有者の指示で、CAVOKの登録確認・パスワード再設定のメールを `noreply@ueemon.com` から送る。Nine-Gageは `noreply@senrolab.com` のまま（docs/CAVOK.md の「メール」）。
 - 当面は1 OCPU・6GBで作り、空きが出たら2 OCPU・12GBに戻す（所有者の指示）。
 - 検証が終わったら、確認なしで後片付けまで自動で行う（既存の資源には触れない）。所有者の指示。
 - パスワード、ハッシュ以外の鍵、`.env` 類はリポジトリに入れない。このリポジトリは公開。
