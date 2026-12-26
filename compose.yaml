@@ -28,7 +28,7 @@ services:
     env_file: env/cavok.env
     environment:
       # The address in the links of its mails. Fixed here so a forged Host header cannot change it.
-      CAVOK_URL: "https://weather.${CHUCK_DOMAIN}"
+      CAVOK_URL: "https://${CAVOK_DOMAIN:-cavok.ueemon.com}"
       # The same GitHub Sponsors page as CHUCK: donations go to the account, not to one site.
       CAVOK_SPONSOR_URL: "${CHUCK_DONATION_URL:-}"
     volumes:
@@ -59,6 +59,7 @@ services:
       - "443:443/udp"
     environment:
       CHUCK_DOMAIN: "${CHUCK_DOMAIN:?set CHUCK_DOMAIN in .env}"
+      CAVOK_DOMAIN: "${CAVOK_DOMAIN:-cavok.ueemon.com}"
       CHUCK_USER: "${CHUCK_USER:?set CHUCK_USER in .env}"
       CHUCK_PASSWORD_HASH: "${CHUCK_PASSWORD_HASH:?set CHUCK_PASSWORD_HASH in .env}"
       CHUCK_ADMIN_SECRET: "${CHUCK_ADMIN_SECRET:?set CHUCK_ADMIN_SECRET in .env}"

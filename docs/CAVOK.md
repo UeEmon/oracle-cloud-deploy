@@ -4,8 +4,16 @@ CAVOK（UeEmon/OpenWeather）は、飛行計画から気象図・電文・参考
 
 | URL | 内容 | ログイン |
 |---|---|---|
-| `https://weather.<CHUCK_DOMAIN>/` | 全ての画面 | CAVOKの利用者ごとのログイン |
-| `https://weather.<CHUCK_DOMAIN>/setup` | 最初の管理者の登録（1回だけ） | CHUCK管理サイトと同じパスワード（知らない人が先に管理者にならないため） |
+| `https://<CAVOK_DOMAIN>/` | 全ての画面 | CAVOKの利用者ごとのログイン |
+| `https://<CAVOK_DOMAIN>/setup` | 最初の管理者の登録（1回だけ） | CHUCK管理サイトと同じパスワード（知らない人が先に管理者にならないため） |
+
+### アドレス（2026-12-26）
+
+`CAVOK_DOMAIN` は、`.env` に書かなければ `cavok.ueemon.com` です。それまでの `https://weather.<CHUCK_DOMAIN>/` でも同じサイトが開きます。確認メールとパスワード再設定のメールのリンクは `CAVOK_DOMAIN` になります。
+
+- **先に、DNSのAレコード（`cavok` → `chuck-1` の公開IP）を入れる。** そのあとでこの設定を反映します。逆にすると、証明書が取れるまで新しいアドレスは開かず、メールのリンクも使えません。前からのアドレスは、その間も開きます。
+- Cloudflareの場合、プロキシは使わず「DNSのみ」にします（`senrolab.com` と同じ）。
+- ログインはアドレスごとなので、新しいアドレスでは一度ログインし直します。利用者とデータは同じです。
 
 ## コンテナ
 
