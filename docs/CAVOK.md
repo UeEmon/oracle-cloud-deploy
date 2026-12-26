@@ -32,12 +32,20 @@ CAVOK（UeEmon/OpenWeather）は、飛行計画から気象図・電文・参考
 
 ### メール（OCI Email Delivery）
 
-Nine-Gageと同じ送信元を使います（[ninegage/README.md](../ninegage/README.md) の「メール」）。`env/cavok.env` に次の2行を足し、`bin/up.sh` を動かします。`CAVOK_SMTP_URL` の値は、`ninegage-1` の `env/ninegage.env` にある `NINEGAGE_SMTP_URL` と同じです。
+差出人は `noreply@ueemon.com` です（2026-12-26に `noreply@senrolab.com` から変更）。送信の仕組みとSMTP資格情報はNine-Gageと同じものを使います（[ninegage/README.md](../ninegage/README.md) の「メール」）。`env/cavok.env` に次の2行を足し、`bin/up.sh` を動かします。`CAVOK_SMTP_URL` の値は、`ninegage-1` の `env/ninegage.env` にある `NINEGAGE_SMTP_URL` と同じです。
 
 ```
 CAVOK_SMTP_URL=smtp://<SMTPユーザー名>:<SMTPパスワード>@smtp.email.ap-tokyo-1.oci.oraclecloud.com:587
-CAVOK_MAIL_FROM=CAVOK <noreply@senrolab.com>
+CAVOK_MAIL_FROM=CAVOK <noreply@ueemon.com>
 ```
+
+差出人のドメインを変えるときは、先にOCI Email Delivery（東京）でメールドメイン・DKIM・承認済み送信者を作り、DNSに次の3つを足します（どれも「DNSのみ」）。DKIMが有効（ACTIVE）になってから `CAVOK_MAIL_FROM` を変えます。
+
+| 種類 | 名前 | 値 |
+|---|---|---|
+| CNAME | `<セレクター>._domainkey` | OCIの画面に出る値 |
+| TXT（SPF） | `@` | `v=spf1 include:ap.rp.oracleemaildelivery.com ~all` |
+| TXT（DMARC） | `_dmarc` | `v=DMARC1; p=none` |
 
 ### ログインできなくなったとき
 
