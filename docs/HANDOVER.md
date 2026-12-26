@@ -26,6 +26,7 @@
 - 2026-12-24、所有者の指示でCAVOKもGitHub Sponsorsの対象にする。CHUCKと同じページへ案内し、記録とメーターはCHUCKの1つを使う（docs/CAVOK.md の「寄付」）。
 - 2026-12-25、所有者の指示で、GitHub Sponsorsの寄付額の75%を寄付した本人のAI利用枠として返す。SenroLabと同じ率にし、本人がSenroLabかCAVOKのどちらか一方を選ぶ（docs/CAVOK.md の「寄付」）。同日の夕方、所有者の指示でCAVOK側の還元を保留にする。SenroLabの還元はそのまま続ける。
 - 2026-12-26、所有者がドメイン `ueemon.com` を取得。CAVOKを `cavok.ueemon.com` でも開けるようにする（docs/CAVOK.md の「アドレス」）。前からのアドレスも残す。ほかのサイトのアドレスは変えない。
+- 2026-12-26、所有者の指示で、CHUCKを `chuck.ueemon.com` へ移す。DNS（Aレコード: `chuck`・`*.chuck` → `chuck-1` 168.110.7.225、DNSのみ）を設定し、`.env` の `CHUCK_DOMAIN` を `chuck.ueemon.com` に、`CHUCK_SITE_URL` を `https://chuck.ueemon.com` にした。古い `168-110-7-225.sslip.io` 系（arn を除く）は新しい名前へ転送する。要件ナビ（`ARN_DOMAIN`）は変えていない。
 - 当面は1 OCPU・6GBで作り、空きが出たら2 OCPU・12GBに戻す（所有者の指示）。
 - 検証が終わったら、確認なしで後片付けまで自動で行う（既存の資源には触れない）。所有者の指示。
 - パスワード、ハッシュ以外の鍵、`.env` 類はリポジトリに入れない。このリポジトリは公開。
@@ -39,7 +40,7 @@
 | セキュリティ・リスト `chuck-sl` | TCP 80／443・UDP 443は0.0.0.0/0、TCP 22は所有者のMacのIP（作成時 60.120.190.28/32）だけ、ICMP 3/4 |
 | VM `chuck-1` | 2026-10-17 13:34 UTC作成、RUNNING。A1 1 OCPU・6GB、ブート50GB、プライベートIP 10.0.0.93 |
 | 予約済み公開IP `chuck-ip` | 168.110.7.225（chuck-1に割り当て済み） |
-| 公開URL | CHUCK `https://168-110-7-225.sslip.io`、管理 `https://admin.168-110-7-225.sslip.io`、要件ナビ `https://arn.168-110-7-225.sslip.io`。証明書はLet's Encrypt（2027-01-15まで） |
+| 公開URL | CHUCK `https://chuck.ueemon.com`、管理 `https://admin.chuck.ueemon.com`（2026-12-26まで `168-110-7-225.sslip.io` 系。古い名前は新しい名前へ転送）、要件ナビ `https://arn.168-110-7-225.sslip.io`。証明書はLet's Encrypt（2027-01-15まで） |
 | VMの構成 | Docker公式版（Compose v5.6.0）。旧cloud-initはIP割当前で外へ出られずパッケージ導入に失敗したため、本リポジトリの `cloud-init.yaml` の手順を手で実施。本リポジトリは `~/oracle-cloud-deploy` |
 | 寄付 | 有効（GitHub Sponsors、1回 $5 のTier、Webhook登録済み）。秘密の値はMacの `~/.chuck-deploy/sponsors_webhook_secret` |
 | 自動更新 | `chuck-update.timer` が5分ごとにマージ済みの変更を取り込んで反映する（READMEの「自動更新」）。Macは不要 |

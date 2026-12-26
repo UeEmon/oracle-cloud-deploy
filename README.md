@@ -4,14 +4,14 @@ Oracle Cloud（東京リージョン、A1は無料枠内）のVM 1台で、複�
 
 | システム | リポジトリ | URLの例 | ログイン |
 |---|---|---|---|
-| CHUCK（公開版） | UeEmon/CHUCK-public- | `https://<IP>.sslip.io` | なし（誰でも使える。計算回数の制限あり） |
-| CHUCK 管理サイト | 同上 | `https://admin.<IP>.sslip.io` | Caddyのパスワード |
-| CHUCK 公開データ取得用コンテナの管理画面 | 同上 | `https://data.<IP>.sslip.io` | `HF_PUBLIC_DATA_UI_PASSWORD`（取得用コンテナ自身のログイン）。CHUCK連携用の `/api/*` は公開しない |
-| CHUCK 位置ゲートウェイの管理画面 | 同上 | `https://gateway.<IP>.sslip.io` | `HF_GATEWAY_UI_PASSWORD`（ゲートウェイ自身のログイン）。位置のAPIは公開しない。機器はTCP・UDP 10120へ送る |
-| CHUCK 位置ゲートウェイの試験シミュレーター（管制画面） | 同上 | `https://sim.<IP>.sslip.io` | Caddyのパスワード（CHUCK管理サイトと同じ）。サーバー内からゲートウェイへ送る |
+| CHUCK（公開版） | UeEmon/CHUCK-public- | `https://chuck.ueemon.com`（前の `https://<IP>.sslip.io` は転送） | なし（誰でも使える。計算回数の制限あり） |
+| CHUCK 管理サイト | 同上 | `https://admin.chuck.ueemon.com` | Caddyのパスワード |
+| CHUCK 公開データ取得用コンテナの管理画面 | 同上 | `https://data.chuck.ueemon.com` | `HF_PUBLIC_DATA_UI_PASSWORD`（取得用コンテナ自身のログイン）。CHUCK連携用の `/api/*` は公開しない |
+| CHUCK 位置ゲートウェイの管理画面 | 同上 | `https://gateway.chuck.ueemon.com` | `HF_GATEWAY_UI_PASSWORD`（ゲートウェイ自身のログイン）。位置のAPIは公開しない。機器はTCP・UDP 10120へ送る |
+| CHUCK 位置ゲートウェイの試験シミュレーター（管制画面） | 同上 | `https://sim.chuck.ueemon.com` | Caddyのパスワード（CHUCK管理サイトと同じ）。サーバー内からゲートウェイへ送る |
 | 要件ナビ | UeEmon/ai-requirements-navigator | `https://arn.<IP>.sslip.io` | 要件ナビ自身のログイン（`AUTH_MODE=local`） |
-| BACCHUS-SYSTEM | UeEmon/BACCHUS-SYSTEM | `https://bacchus.<IP>.sslip.io` | 個人用はなし（ブラウザ内に保存）。共用は `env/bacchus.env` の `BACCHUS_USERS` のトークン |
-| CAVOK（航空気象ブリーフィングとAIへの質問） | UeEmon/OpenWeather | `https://cavok.ueemon.com`（前からの `https://weather.<IP>.sslip.io` でも開く） | CAVOKの利用者ごとのログイン。最初の管理者を登録する `/setup` だけ、Caddyのパスワード（CHUCK管理サイトと同じ） |
+| BACCHUS-SYSTEM | UeEmon/BACCHUS-SYSTEM | `https://bacchus.chuck.ueemon.com` | 個人用はなし（ブラウザ内に保存）。共用は `env/bacchus.env` の `BACCHUS_USERS` のトークン |
+| CAVOK（航空気象ブリーフィングとAIへの質問） | UeEmon/OpenWeather | `https://cavok.ueemon.com`（`https://weather.chuck.ueemon.com` でも開く。前の `https://weather.<IP>.sslip.io` は転送） | CAVOKの利用者ごとのログイン。最初の管理者を登録する `/setup` だけ、Caddyのパスワード（CHUCK管理サイトと同じ） |
 | Nine-Gage（Nゲージのレイアウト設計）・ステージング・ペーパークラフトジェネレーター（公開は「紙で作ろう」ページだけ）・共有サイト「みんなのレイアウト」 | UeEmon/Nine-Gage-Systems、UeEmon/ai-paper-modelar | 専用VM `ninegage-1`（[ninegage/README.md](ninegage/README.md)） | Nine-Gage自身のログイン |
 
 `<IP>` は予約済み公開IPのドットをハイフンにしたもの。独自ドメインがあれば置き換える。
