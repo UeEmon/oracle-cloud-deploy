@@ -125,3 +125,33 @@ bacchus.{$CHUCK_DOMAIN} {
 		flush_interval -1
 	}
 }
+
+# The addresses before chuck.ueemon.com (until 2026-12-26): keep old links and bookmarks working.
+# CHUCK_DOMAIN must no longer be 168-110-7-225.sslip.io, or these names would be defined twice.
+168-110-7-225.sslip.io {
+	redir https://{$CHUCK_DOMAIN}{uri} permanent
+}
+
+admin.168-110-7-225.sslip.io {
+	redir https://admin.{$CHUCK_DOMAIN}{uri} permanent
+}
+
+data.168-110-7-225.sslip.io {
+	redir https://data.{$CHUCK_DOMAIN}{uri} permanent
+}
+
+gateway.168-110-7-225.sslip.io {
+	redir https://gateway.{$CHUCK_DOMAIN}{uri} permanent
+}
+
+sim.168-110-7-225.sslip.io {
+	redir https://sim.{$CHUCK_DOMAIN}{uri} permanent
+}
+
+bacchus.168-110-7-225.sslip.io {
+	redir https://bacchus.{$CHUCK_DOMAIN}{uri} permanent
+}
+
+weather.168-110-7-225.sslip.io {
+	redir https://{$CAVOK_DOMAIN}{uri} permanent
+}
