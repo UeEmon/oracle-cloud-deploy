@@ -30,9 +30,10 @@ simports=$(printf '%s' "$config" | python3 -c "import json,sys;print(len(json.lo
 # CAVOK trusts the proxy's headers and leaves /setup to Caddy's password: only Caddy may reach it.
 n=$(printf '%s' "$config" | python3 -c "import json,sys;print(len(json.load(sys.stdin)['services']['cavok'].get('ports') or []))")
 [ "$n" = 0 ] || { echo "cavok must not publish ports; it is reached only through Caddy" >&2; exit 1; }
-# No headless browser and no local speech engine on this 1 OCPU / 6GB VM.
-[ "$(printf '%s' "$config" | python3 -c "import json,sys;print(1 if 'voicevox' in json.load(sys.stdin)['services'] else 0)")" = 0 ] \
-	|| { echo "voicevox does not run on this VM: CAVOK speaks through the Gemini / OpenAI APIs" >&2; exit 1; }
+# The spare voice shares this VM with every other system: no ports, and at most 1.2 GB.
+[ "$(printf '%s' "$config" | python3 -c "import json,sys;s=json.load(sys.stdin)['services']['voicevox'];print(int(not s.get('ports') and 0 < int(s.get('mem_limit') or 0) <= 1200 * 2**20))")" = 1 ] \
+	|| { echo "voicevox must not publish ports and needs a mem_limit of at most 1200m" >&2; exit 1; }
+# No headless browser on this VM.
 if grep -qiE '^FROM .*playwright' apps/OpenWeather/Dockerfile; then
 	echo "apps/OpenWeather renders with a headless browser; this VM runs only the SVG + ffmpeg version" >&2; exit 1
 fi

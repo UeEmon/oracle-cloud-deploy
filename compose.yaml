@@ -19,7 +19,7 @@ include:
 services:
   # CAVOK (UeEmon/OpenWeather): collection, reference library, briefings, videos and the AI forecaster in one process.
   # It has its own logins. Only Caddy reaches it, because the app trusts the proxy's X-Forwarded-* headers.
-  # Slides are SVG and ffmpeg, speech comes from the Gemini / OpenAI APIs; no browser and no local speech engine.
+  # Slides are SVG and ffmpeg, speech comes from the Gemini / OpenAI APIs; no browser. voicevox below is only the spare voice.
   cavok:
     build: ./apps/OpenWeather
     expose:
@@ -31,6 +31,10 @@ services:
       CAVOK_URL: "https://${CAVOK_DOMAIN:-cavok.ueemon.com}"
       # The same GitHub Sponsors page as CHUCK: donations go to the account, not to one site.
       CAVOK_SPONSOR_URL: "${CHUCK_DONATION_URL:-}"
+      CAVOK_VOICEVOX_URL: http://voicevox:50021
+    networks:
+      - default
+      - voice
     volumes:
       # The name is from the first version. The API keys saved on its screen live here, so it is kept.
       - briefing-data:/data
@@ -39,6 +43,35 @@ services:
     tmpfs:
       - /tmp:size=256m
     mem_limit: 768m
+    cpus: 0.75
+    pids_limit: 128
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "2"
+
+  # The spare voice of CAVOK's videos, for when Gemini cannot speak. About 100 MB at rest, 600 MB once it has spoken.
+  # Only cavok reaches it, and it reaches nothing. It runs on this VM as it is: a larger or second VM would cost free-tier hours.
+  voicevox:
+    image: voicevox/voicevox_engine:cpu-0.26.2
+    # The image's own entrypoint starts as root to change the user, which cap_drop forbids.
+    entrypoint: ["/opt/voicevox_engine/run", "--host", "0.0.0.0", "--cpu_num_threads", "1"]
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
+      XDG_DATA_HOME: /tmp
+    networks:
+      - voice
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    mem_limit: 1200m
     cpus: 0.75
     pids_limit: 128
     cap_drop:
@@ -82,6 +115,10 @@ services:
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
+
+networks:
+  voice:
+    internal: true
 
 volumes:
   briefing-data:

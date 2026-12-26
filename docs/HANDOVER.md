@@ -57,6 +57,7 @@ Mac（所有者のMacBook Air、arm64）に置いたもの（すべて権限600�
 - 各資源のOCID `~/.chuck-deploy/oci-ids.env`（`INST`、`PIP`、`IP` を含む）
 - OCI CLI 3.95.0（Homebrew）、`OCI_CLI_AUTH=security_token`、プロファイル DEFAULT
 - 再試行スクリプト `~/.chuck-deploy/bin/launch-retry.sh`（成功して終了済み）
+- 2026-12-26、所有者の指示で、CAVOKの予備の音声としてVOICEVOXを `chuck-1` に載せる（2026-12-10の「VOICEVOXは載せない」を変える）。条件は無料枠を超えないこと。VMの割り当ては増えない。同日に確かめた割り当ては `chuck-1` 2 OCPU・12GB、`ninegage-1` 1 OCPU・6GB、ディスク計100GBで、請求額の記録は先月・今月とも0ドル。
 
 MacにはGitHubの認証がない。GitHubへの書き込みはクラウド側のスレッドで行う。MacのClaudeでOCIの資源を作る操作は、Macの自動許可で止まるため、所有者の明示の指示が要る。
 

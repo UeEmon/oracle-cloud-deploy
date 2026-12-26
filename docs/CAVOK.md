@@ -17,7 +17,11 @@ CAVOK（UeEmon/OpenWeather）は、飛行計画から気象図・電文・参考
 
 ## コンテナ
 
-`cavok` の1つだけです（768MB・0.75 CPU）。収集、参考資料の検索、資料・動画の作成、質問への回答を1つのプロセスで動かします。ホストのポートは開けず、Caddyからだけ届きます。`bin/fetch-apps.sh` が `apps/OpenWeather` に取得し、`bin/up.sh` がVMでビルドします。ブラウザとVOICEVOXは載せません（`bin/check-config.sh` が止めます）。
+`cavok`（768MB・0.75 CPU）と、予備の音声の `voicevox`（上限1.2GB・0.75 CPU）です。収集、参考資料の検索、資料・動画の作成、質問への回答を1つのプロセスで動かします。ホストのポートは開けず、Caddyからだけ届きます。`bin/fetch-apps.sh` が `apps/OpenWeather` に取得し、`bin/up.sh` がVMでビルドします。ブラウザは載せません（`bin/check-config.sh` が止めます）。
+
+`voicevox` は公式のイメージ `voicevox/voicevox_engine:cpu-0.26.2`（arm64、ディスク約4.5GB）です。Geminiの音声が使えないときだけ、動画をBOTの声で読みます。メモリはふだん約100MB、一度読むと約600MBになり、再起動するまで残ります（クラウドのx86で測った値）。`cavok` からだけ届き、外へは出られません。止めるときは `compose.yaml` の `CAVOK_VOICEVOX_URL` を空にして `voicevox` を外し、`bin/check-config.sh` の確認も外します。
+
+既にあるVMの中で動くので、無料枠に数えられるOCPU・メモリ・ディスクの割り当ては増えません。このためにVMを足したり大きくしたりしないでください。
 
 データはボリューム `briefing-data` に置きます。名前は前の版のままです。画面で保存したAIのキー（`settings/`、利用者ごと）を引き継ぐためです。「気象図」の画面の図（`atlas/`、100MB前後）は提供元から取り直せるので、バックアップに入れません。
 
