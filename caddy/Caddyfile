@@ -110,7 +110,8 @@ bacchus.{$CHUCK_DOMAIN} {
 
 # CAVOK (UeEmon/OpenWeather) has its own logins (bin/check-config.sh refuses a version without them). Only /setup, which
 # makes the first administrator, needs the CHUCK admin password. Host is passed through for its same-origin check.
-weather.{$CHUCK_DOMAIN} {
+# weather.<CHUCK_DOMAIN> is the address from before CAVOK_DOMAIN; both open the same site.
+{$CAVOK_DOMAIN}, weather.{$CHUCK_DOMAIN} {
 	basic_auth /setup {
 		{$CHUCK_USER} {$CHUCK_PASSWORD_HASH}
 	}
