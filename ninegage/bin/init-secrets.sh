@@ -45,7 +45,7 @@ fi
 # The staging site's password, asked by Caddy (user "staging"). Give it to co-developers. Read it with: grep password env/staging-auth.env
 if [ ! -f env/staging-auth.env ]; then
 	password=$(rand)
-	hash=$(docker run --rm caddy:2.8.4 caddy hash-password --plaintext "$password")
+	hash=$(docker run --rm caddy:2.11.9 caddy hash-password --plaintext "$password")
 	# Single quotes: Compose would otherwise read the $ in the hash as variables.
 	printf "# password: %s\nNINEGAGE_STAGING_USER=staging\nNINEGAGE_STAGING_PASSWORD_HASH='%s'\n" "$password" "$hash" > env/staging-auth.env
 	echo "created env/staging-auth.env"

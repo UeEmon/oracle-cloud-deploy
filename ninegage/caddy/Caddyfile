@@ -2,14 +2,16 @@
 # NINEGAGE_DOMAIN is the VM's <IP with dashes>.sslip.io until the owner has a domain; then only .env changes.
 
 # No framing, scripts from itself (Next.js needs inline scripts and styles), drawings and recordings as data:/blob:.
-# The first import argument is the allowlist for browser connections on each host.
+# The first import argument is the allowlist for browser connections on each host, the second for pages shown in a frame.
 (ninegage_headers) {
+	# On its own, because "-Server" below makes that block wait for the app's answer: an answer Caddy makes itself (staging's
+	# password prompt, an error while the app restarts) went out without HSTS.
+	header Strict-Transport-Security "max-age=31536000"
 	header {
-		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		Referrer-Policy same-origin
 		X-Frame-Options DENY
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src {args[0]}; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src {args[0]}; frame-src {args[1]}; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 		Cross-Origin-Opener-Policy same-origin
 		-Server
@@ -19,7 +21,13 @@
 
 (ninegage_app) {
 	encode gzip
-	request_body {
+	# A recorded video (up to 15MB) with its first picture (up to 1MB), only from signed-in users.
+	@video_post path /api/terminal/video
+	request_body @video_post {
+		max_size 17MB
+	}
+	@not_video_post not path /api/terminal/video
+	request_body @not_video_post {
 		max_size 2MB
 	}
 	reverse_proxy nine-gage:3000
@@ -27,20 +35,20 @@
 
 # Production: one app on two addresses (the app tells them apart by Host, src/proxy.ts in Nine-Gage-Systems).
 www.{$NINEGAGE_DOMAIN} {
-	import ninegage_headers "'self'"
+	import ninegage_headers "'self'" "'self'"
 	import ninegage_app
 }
 
 # The editor loads public post lists and selected layouts from the terminal API, and RTM vehicle management
 # loads the vehicles chosen in the train depot from its public API.
 platform.{$NINEGAGE_DOMAIN} {
-	import ninegage_headers "'self' https://terminal.{$NINEGAGE_DOMAIN}/api/posts https://terminal.{$NINEGAGE_DOMAIN}/api/posts/import https://depot.{$NINEGAGE_DOMAIN}/api/vehicles/"
+	import ninegage_headers "'self' https://terminal.{$NINEGAGE_DOMAIN}/api/posts https://terminal.{$NINEGAGE_DOMAIN}/api/posts/import https://depot.{$NINEGAGE_DOMAIN}/api/vehicles/" "'self'"
 	import ninegage_app
 }
 
 # The bare domain: the top page for /, the platform for every other path (the editor's address until 2026-11-25).
 {$NINEGAGE_DOMAIN} {
-	import ninegage_headers "'self'"
+	import ninegage_headers "'self'" "'self'"
 	@top path /
 	handle @top {
 		redir https://www.{$NINEGAGE_DOMAIN}/ permanent
@@ -56,7 +64,7 @@ staging.{$NINEGAGE_DOMAIN} {
 		{$NINEGAGE_STAGING_USER} {$NINEGAGE_STAGING_PASSWORD_HASH}
 	}
 	encode gzip
-	import ninegage_headers "'self'"
+	import ninegage_headers "'self'" "'self'"
 	header X-Robots-Tag "noindex, nofollow"
 	request_body {
 		max_size 2MB
@@ -65,10 +73,16 @@ staging.{$NINEGAGE_DOMAIN} {
 }
 
 # The terminal (layout sharing; formerly みんなのレイアウト). Logins come from production (SenroLab accounts); anyone may browse.
+# Published videos play from YouTube in a frame (/v/<id>). Production hands a sent video on to /api/videos with a signature.
 terminal.{$NINEGAGE_DOMAIN} {
 	encode gzip
-	import ninegage_headers "'self'"
-	request_body {
+	import ninegage_headers "'self'" "https://www.youtube-nocookie.com"
+	@video_post path /api/videos
+	request_body @video_post {
+		max_size 17MB
+	}
+	@not_video_post not path /api/videos
+	request_body @not_video_post {
 		max_size 3MB
 	}
 	reverse_proxy terminal:3100
@@ -78,7 +92,7 @@ terminal.{$NINEGAGE_DOMAIN} {
 # Vehicle packs are sent as the body of POST /api/uploads (up to 20MB; the app checks the limit too).
 depot.{$NINEGAGE_DOMAIN} {
 	encode gzip
-	import ninegage_headers "'self'"
+	import ninegage_headers "'self'" "'self'"
 	@pack_upload path /api/uploads
 	request_body @pack_upload {
 		max_size 21MB
@@ -95,8 +109,8 @@ depot.{$NINEGAGE_DOMAIN} {
 # /v1/ API (token) stay inside. The page sets its own stricter CSP; these headers add the rest.
 papercraft.{$NINEGAGE_DOMAIN} {
 	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
 	header {
-		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
 		X-Frame-Options DENY
@@ -122,7 +136,7 @@ papercraft.{$NINEGAGE_DOMAIN} {
 
 # The old address from before the rename (share → terminal, 2026-11-24): keep old links working.
 share.{$NINEGAGE_DOMAIN} {
-	import ninegage_headers "'self'"
+	import ninegage_headers "'self'" "'self'"
 	redir https://terminal.{$NINEGAGE_DOMAIN}{uri} permanent
 }
 
