@@ -54,6 +54,8 @@ domain=$(py "print(s['https-proxy']['environment']['NINEGAGE_DOMAIN'])")
 [ "$(py "print(s['nine-gage']['environment'].get('PAPERCRAFT_PUBLIC_URL',''))")" = "https://papercraft.$domain" ] || fail "nine-gage PAPERCRAFT_PUBLIC_URL must be https://papercraft.<NINEGAGE_DOMAIN>"
 grep -q '^papercraft\.{\$NINEGAGE_DOMAIN}' caddy/Caddyfile && grep -q '@papercraft_public path /s/\* /health' caddy/Caddyfile \
 	|| fail "caddy/Caddyfile must publish only /s/* and /health of the papercraft generator"
+grep -q "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';" caddy/Caddyfile \
+	|| fail "caddy/Caddyfile must allow 'wasm-unsafe-eval' in script-src (RTM vehicle scripts and Blender models need WebAssembly)"
 [ "$(py "print(s['nine-gage-staging']['environment'].get('SENROLAB_TERMINAL_SECRET',''))")" = "" ] || fail "staging must not hold the terminal's handoff key"
 [ "$(nets https-proxy | tr ' ' '\n' | grep -c '^terminal-edge$' || true)" = 1 ] || fail "Caddy must be on terminal-edge to reach the terminal"
 # The train depot: the same rules as the terminal, with its own keys (not the terminal's).
