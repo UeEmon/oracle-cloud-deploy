@@ -2,6 +2,8 @@
 # NINEGAGE_DOMAIN is the VM's <IP with dashes>.sslip.io until the owner has a domain; then only .env changes.
 
 # No framing, scripts from itself (Next.js needs inline scripts and styles), drawings and recordings as data:/blob:.
+# 'wasm-unsafe-eval' lets the app's own scripts compile WebAssembly (the sandbox for RTM vehicle scripts, and the step that
+# simplifies detailed Blender models); JavaScript's eval() stays blocked.
 # The first import argument is the allowlist for browser connections on each host, the second for pages shown in a frame.
 (ninegage_headers) {
 	# On its own, because "-Server" below makes that block wait for the app's answer: an answer Caddy makes itself (staging's
@@ -11,7 +13,7 @@
 		X-Content-Type-Options nosniff
 		Referrer-Policy same-origin
 		X-Frame-Options DENY
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src {args[0]}; frame-src {args[1]}; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src {args[0]}; frame-src {args[1]}; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 		Cross-Origin-Opener-Policy same-origin
 		-Server
