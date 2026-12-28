@@ -29,7 +29,7 @@
 - 2026-12-26、所有者の指示で、CHUCKを `chuck.ueemon.com` へ移す。DNS（Aレコード: `chuck`・`*.chuck` → `chuck-1` 168.110.7.225、DNSのみ）を設定し、`.env` の `CHUCK_DOMAIN` を `chuck.ueemon.com` に、`CHUCK_SITE_URL` を `https://chuck.ueemon.com` にした。古い `168-110-7-225.sslip.io` 系（arn を除く）は新しい名前へ転送する。要件ナビ（`ARN_DOMAIN`）は変えていない。
 - 2026-12-26、所有者の指示で、CAVOKの登録確認・パスワード再設定のメールを `noreply@ueemon.com` から送る。Nine-Gageは `noreply@senrolab.com` のまま（docs/CAVOK.md の「メール」）。
 - 2026-12-26、所有者の指示で、要件ナビを `arn.ueemon.com` へ移す。DNS（Aレコード: `arn` → `chuck-1` 168.110.7.225、DNSのみ）を設定し、`.env` の `ARN_DOMAIN` を `arn.ueemon.com` に、`env/arn.env` の `PUBLIC_URL` を `https://arn.ueemon.com` にした。古い `arn.168-110-7-225.sslip.io` は新しい名前へ転送する（`caddy/Caddyfile` の最後）。要件ナビには Google などの OAuth の設定がないので、戻り先URLの登録し直しは不要。
-- 2026-12-29、所有者の指示で、UeEmon systems のトップページを `https://www.ueemon.com` に置く（`caddy/ueemon/` の静的ファイル）。`ueemon.com` は www へ転送する。DNSのAレコード（`www`・`@` → `chuck-1` 168.110.7.225、DNSのみ）を足してからマージする。お問い合わせ先は `contact@ueemon.com`。
+- 2026-12-29、所有者の指示で、UeEmon systems のトップページを `https://www.ueemon.com` に置く（`caddy/ueemon/` の静的ファイル）。`ueemon.com` は www へ転送する。DNSのAレコード（`www`・`@` → `chuck-1` 168.110.7.225、DNSのみ）を足してからマージする。お問い合わせ先は `contact@ueemon.com`。受信は Cloudflare Email Routing で転送する（MX 3件とDKIMは Cloudflare が管理。SPFはCAVOKの送信と共用の1行）。
 - 当面は1 OCPU・6GBで作り、空きが出たら2 OCPU・12GBに戻す（所有者の指示）。
 - 検証が終わったら、確認なしで後片付けまで自動で行う（既存の資源には触れない）。所有者の指示。
 - パスワード、ハッシュ以外の鍵、`.env` 類はリポジトリに入れない。このリポジトリは公開。

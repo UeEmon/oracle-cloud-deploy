@@ -44,7 +44,7 @@ CAVOK_MAIL_FROM=CAVOK <noreply@ueemon.com>
 | 種類 | 名前 | 値 |
 |---|---|---|
 | CNAME | `<セレクター>._domainkey`（今は `ueemon-tokyo-20261226`） | OCIの画面に出る値 |
-| TXT（SPF） | `@` | `v=spf1 include:ap.rp.oracleemaildelivery.com ~all` |
+| TXT（SPF） | `@` | `v=spf1 include:ap.rp.oracleemaildelivery.com include:_spf.mx.cloudflare.net ~all`（後ろの include は contact@ の転送用。SPFは1行だけにする） |
 | TXT（DMARC） | `_dmarc` | `v=DMARC1; p=none` |
 
 ### ログインできなくなったとき
