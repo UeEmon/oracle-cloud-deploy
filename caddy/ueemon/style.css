@@ -1,0 +1,15 @@
+body{margin:0}
+a{color:#D42F3C}a:hover{color:#1F1719}
+.pg{container-type:inline-size}
+.pg *{box-sizing:border-box}
+.pg span.p{display:inline-block}
+.pg a:focus-visible,.pg button:focus-visible,.pg input:focus-visible,.pg textarea:focus-visible{outline:3px solid #F7C04A;outline-offset:3px}
+.pg .btn:hover{background:#1F1719!important;color:#fff!important}
+.pg nav a:hover{color:#F7C04A!important}
+@container (max-width:760px){
+.pg nav .lk{display:none!important}
+.pg .bar{width:100%!important}
+.pg .row{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
