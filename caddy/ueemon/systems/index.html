@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>システム紹介｜UeEmon systems</title>
+<meta name="description" content="UeEmon systems が開発したシステムと、開発中のシステムを紹介します。">
+<link rel="canonical" href="https://www.ueemon.com/systems/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="UeEmon systems">
+<meta property="og:title" content="システム紹介｜UeEmon systems">
+<meta property="og:description" content="UeEmon systems が開発したシステムと、開発中のシステムを紹介します。">
+<meta property="og:url" content="https://www.ueemon.com/systems/">
+<meta property="og:image" content="https://www.ueemon.com/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1F1719">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--red:#D42F3C;--ink:#1F1719;--gold:#F7C04A;--pale:#F9D58A;--cream:#FFF1DC;--gray:#6B5F61;--x:clamp(18px,4vw,48px);--y:clamp(56px,8vw,112px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.8 Outfit,'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.p{display:inline-block}
+.in{max-width:1240px;margin:0 auto}
+section{padding:var(--y) var(--x)}
+h2{font-size:clamp(30px,4.2vw,56px);font-weight:900;line-height:1.25}
+.btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:700;line-height:1.5;padding:12px 28px;border-radius:30px}
+.btn:hover{background:var(--ink)}
+
+.hero{background:var(--ink);color:#fff;padding:0 var(--x)}
+header{max-width:1320px;margin:0 auto;padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:20px}
+header .logo{flex:none;width:clamp(170px,18vw,236px)}
+nav{display:flex;align-items:center;gap:clamp(18px,2.4vw,34px);font-size:16px;font-weight:500}
+nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}
+nav a:not(.btn):hover{color:var(--gold)}
+nav .btn{padding:10px 20px;white-space:nowrap}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px clamp(24px,4vw,64px);align-items:end;padding-top:clamp(32px,5vw,72px)}
+.hero .say{padding-bottom:clamp(40px,7vw,104px);align-self:center}
+h1{font-size:clamp(38px,6.2vw,84px);font-weight:900;line-height:1.2}
+.hero .lead{margin-top:22px;font-size:clamp(17px,1.6vw,21px);color:var(--cream)}
+.pair{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:4%;padding:12% 6% 0;overflow:hidden}
+.pair::before{content:'';position:absolute;left:50%;bottom:0;width:100%;aspect-ratio:1;border-radius:50%;background:var(--pale);transform:translate(-50%,42%)}
+.pair figure{position:relative;margin:0;width:46%;text-align:center;color:var(--ink);font-weight:700;font-size:clamp(14px,1.3vw,17px);line-height:1.5;padding-bottom:16px}
+.pair img{width:100%}
+
+.item{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px clamp(28px,5vw,72px);align-items:center;margin-top:clamp(40px,6vw,88px)}
+.item:nth-of-type(even){grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.item:nth-of-type(even) .shot{order:2}
+.shot{background:var(--cream);padding:clamp(14px,2.4vw,32px)}
+.shot img{width:100%;border-radius:6px;box-shadow:0 10px 30px rgb(31 23 25/.2)}
+.kind{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.kind img{width:36px}
+h3{font-family:Outfit,'Zen Kaku Gothic New',sans-serif;font-size:clamp(34px,4.4vw,58px);font-weight:700;line-height:1.2}
+.one{font-size:clamp(20px,2vw,26px);font-weight:900;line-height:1.5;margin:4px 0 12px}
+.pts{margin:14px 0 22px;padding-left:1.2em}
+.pts li::marker{color:var(--red)}
+.fine{font-size:14px;color:var(--gray);line-height:1.7}
+.item .fine{margin-top:14px}
+
+.dev{background:var(--cream)}
+.dev .shot{background:#fff}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);margin-top:clamp(40px,6vw,88px)}
+.card{background:var(--ink);color:#fff;padding:clamp(24px,3.4vw,48px);display:flex;flex-direction:column}
+.card .fine{color:var(--cream);margin-top:auto;padding-top:22px}
+.flow{list-style:none;margin-top:24px}
+.flow li{position:relative;padding:0 0 18px 34px;font-weight:500}
+.flow li::before{content:'';position:absolute;left:3px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--red)}
+.flow li:not(:last-child)::after{content:'';position:absolute;left:10px;top:24px;bottom:-8px;width:2px;background:var(--red)}
+.flow li:last-child{padding-bottom:0}
+.more{margin-top:26px}
+.card .btn:hover{background:#fff;color:var(--ink)}
+
+.talk{background:var(--red);color:#fff}
+.talk .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px 48px}
+.talk p{font-size:18px;font-weight:500;margin-top:14px}
+.talk .btn{background:#fff;color:var(--red);font-size:18px;padding:16px 36px}
+.talk .btn:hover{background:var(--ink);color:#fff}
+.talk .ad{text-align:center;font-size:17px;margin-top:10px}
+footer{background:var(--ink);color:var(--cream);padding:clamp(40px,5vw,64px) var(--x);font-size:14px}
+footer .in{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px}
+footer img{width:250px}
+@media(max-width:800px){
+nav a:not(.btn){display:none}
+.hero .in,.item,.item:nth-of-type(even),.cards{grid-template-columns:minmax(0,1fr)}
+.hero .say{padding-bottom:0}
+.pair{max-width:440px;width:100%;margin:0 auto}
+.item:nth-of-type(even) .shot{order:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="hero">
+<header>
+<a class="logo" href="/"><img src="/logo.svg" alt="UeEmon systems トップページ"></a>
+<nav aria-label="メインメニュー"><a href="#open">公開中</a><a href="#dev">開発中</a><a href="#done">開発終了</a><a class="btn" href="#contact">お問い合わせ</a></nav>
+</header>
+<div class="in">
+<div class="say">
+<h1><span class="p">想像から</span><span class="p">生まれた</span><span class="p">システム</span></h1>
+<p class="lead"><span class="p">鉄道模型、電波、日本酒、</span><span class="p">航空気象、要件定義、</span><span class="p">位置情報。</span><br><span class="p">公開中の1つ、</span><span class="p">開発中の4つ、</span><span class="p">開発を終えた2つを</span><span class="p">ご紹介します。</span></p>
+</div>
+<div class="pair">
+<figure><img src="/daruma-1.svg" alt="片目のだるま"><figcaption>片目は、開発中</figcaption></figure>
+<figure><img src="/daruma-2.svg" alt="両目のだるま"><figcaption>両目は、完成</figcaption></figure>
+</div>
+</div>
+</div>
+
+<main>
+<section id="open"><div class="in">
+<h2>公開中のシステム</h2>
+
+<article class="item">
+<div class="shot"><img src="senrolab.jpg" width="965" height="800" alt="SenroLabのトップページ。運転席から見た線路と駅の3D画面"></div>
+<div>
+<p class="kind"><img src="/daruma-2.svg" alt="">鉄道模型のレイアウト設計</p>
+<h3>SenroLab</h3>
+<p class="one">線路をつないで、運転席から走らせる</p>
+<p>Nゲージのレイアウトをブラウザでつくり、運転席の目線で3Dの中を走れます。</p>
+<ul class="pts"><li>「こんな線路にしたい」と書くと、AIが案を出す</li><li>必要な線路の本数と値段を一覧で確認</li><li>つくったレイアウトを投稿し、みんなの作品とつなげる</li><li>自作の車両を共有して走らせる</li></ul>
+<a class="btn" href="https://www.senrolab.com/">SenroLabを開く</a>
+<p class="fine">ログインなしでも使えます。AIの提案と投稿にはログインが必要です。</p>
+</div>
+</article>
+
+</div></section>
+
+<section id="dev" class="dev"><div class="in">
+<h2>開発中のシステム</h2>
+
+<article class="item">
+<div class="shot"><img src="chuck.jpg" width="835" height="710" alt="CHUCKの画面。東京からグアムへの電波の届きやすさを、時刻と周波数ごとに色で示した表"></div>
+<div>
+<p class="kind"><img src="/daruma-1.svg" alt="">短波の伝搬予測</p>
+<h3>CHUCK</h3>
+<p class="one">電波の届き方を見通す</p>
+<p>2つの地点の間で、短波（HF）の電波がいつ、どの周波数で届きやすいかを予測します。</p>
+<ul class="pts"><li>24時間の届きやすさを、周波数ごとに色で表示</li><li>届く範囲、12か月の変化、必要な送信電力も計算</li><li>宇宙天気の実況と予報を確認できる</li><li>日本語、英語など8つの言語に対応</li></ul>
+<a class="btn" href="https://chuck.ueemon.com/">CHUCKを試す</a>
+<p class="fine">開発中の版を、ログインなしで試せます。予測は月間の統計にもとづくもので、実際の届き方とは異なることがあります。</p>
+</div>
+</article>
+
+<article class="item">
+<div class="shot"><img src="bacchus.jpg" width="1100" height="790" alt="BACCHUSの画面。「今夜の一杯を、ここから。」の見出しと、在庫、冷蔵庫、履歴のメニュー"></div>
+<div>
+<p class="kind"><img src="/daruma-1.svg" alt="">日本酒の在庫管理</p>
+<h3>BACCHUS</h3>
+<p class="one">今夜の一杯を、ここから</p>
+<p>手もとの日本酒の銘柄、残量、置き場所をまとめて管理します。</p>
+<ul class="pts"><li>瓶を撮影して登録</li><li>銘柄や酒蔵の名前で検索</li><li>冷蔵庫ごとに在庫と履歴を確認</li></ul>
+<a class="btn" href="https://bacchus.chuck.ueemon.com/">BACCHUSを試す</a>
+<p class="fine">開発中の版を、個人用ならログインなしで試せます。記録はお使いのブラウザの中に保存されます。</p>
+</div>
+</article>
+
+<div class="cards">
+<article class="card">
+<p class="kind"><img src="/daruma-1.svg" alt="">航空気象ブリーフィング</p>
+<h3>CAVOK</h3>
+<p class="one">飛行計画から、気象の説明資料をつくる</p>
+<ol class="flow"><li>飛行計画を入れる</li><li>気象図、電文、参考資料を集める</li><li>解析と解説を加えて、資料と動画にまとめる</li><li>AIのキャラクターに質問して、理解を深める</li></ol>
+<p class="fine">参考情報をまとめるもので、正式な航空気象情報の代わりにはなりません。</p>
+</article>
+<article class="card">
+<p class="kind"><img src="/daruma-1.svg" alt="">要件定義の支援</p>
+<h3>要件ナビ</h3>
+<p class="one">つくりたいものを、仕様書へ導く</p>
+<ol class="flow"><li>ヒアリングと資料の分析</li><li>要件と非機能要件の整理</li><li>UML、画面、仕様書の作成</li><li>実装との連携、テスト、引き継ぎ</li></ol>
+<p class="fine">要件の変更管理まで、1つの場所で扱います。</p>
+</article>
+</div>
+</div></section>
+
+<section id="done"><div class="in">
+<h2>開発を終えたシステム</h2>
+<div class="cards">
+<article class="card">
+<p class="kind"><img src="/daruma-2.svg" alt="">船舶・航空機の位置情報の解析</p>
+<h3>eNMEA</h3>
+<p class="one">位置の信号を、地図の上に描く</p>
+<ol class="flow"><li>NMEA 0183のデータを、通信やファイルで受け取る</li><li>内容を解析して保存する</li><li>地図の上にライブで表示する</li><li>AISとADS-Bのシミュレータで動作を確かめる</li></ol>
+<p class="more"><a class="btn" href="https://github.com/UeEmon/eNMEA2000">GitHubで見る</a></p>
+</article>
+<article class="card">
+<p class="kind"><img src="/daruma-2.svg" alt="">短波での航空機の呼び出し</p>
+<h3>HACS</h3>
+<p class="one">4桁の番号から、呼び出し音をつくる</p>
+<ol class="flow"><li>呼び出す相手の番号を4桁で入れる</li><li>16音または32音のコードに変換する</li><li>送信用の音声をつくる</li><li>受信の模擬で、正しく読み取れるか確かめる</li></ol>
+<p class="more"><a class="btn" href="https://github.com/UeEmon/HACS">GitHubで見る</a></p>
+<p class="fine">音声の試作版です。実際の無線機との接続や、航空運用への適合は確認していません。</p>
+</article>
+</div>
+</div></section>
+
+<section id="contact" class="talk"><div class="in">
+<div><h2><span class="p">もう片方の目を、</span><br><span class="p">一緒に</span><span class="p">入れましょう。</span></h2><p><span class="p">まだ形になっていない想像のままで、</span><span class="p">お話しください。</span></p></div>
+<div><a class="btn" href="mailto:contact@ueemon.com">メールで相談する</a><p class="ad">contact@ueemon.com</p></div>
+</div></section>
+</main>
+<footer><div class="in"><img src="/logo-slogan.svg" alt="UeEmon systems 想像から創造へ"><p>画面は2026年12月29日時点のものです。<br>© UeEmon systems</p></div></footer>
+</body>
+</html>
