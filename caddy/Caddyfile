@@ -126,6 +126,25 @@ bacchus.{$CHUCK_DOMAIN} {
 	}
 }
 
+# UeEmon systems' own page: static files in caddy/ueemon, no container and no login.
+www.ueemon.com {
+	root * /etc/caddy/ueemon
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		Cache-Control "public, max-age=300"
+		-Server
+	}
+	file_server
+}
+
+ueemon.com {
+	redir https://www.ueemon.com{uri} permanent
+}
+
 # The addresses before chuck.ueemon.com (until 2026-12-26): keep old links and bookmarks working.
 # CHUCK_DOMAIN must no longer be 168-110-7-225.sslip.io, or these names would be defined twice.
 168-110-7-225.sslip.io {
