@@ -53,6 +53,7 @@ ports=sorted((p.get('host_ip'), str(p.get('published')), p.get('protocol','tcp')
 assert ports==[('127.0.0.1','10111','tcp'),('127.0.0.1','10115','tcp')], 'eNMEA2000 may publish only 127.0.0.1:10111 and :10115 (the receivers come in by SSH tunnel): %s' % ports
 assert s['app']['environment'].get('RECEIVER_AUTH')=='required', 'eNMEA2000 needs RECEIVER_AUTH=required'
 assert str(s['app']['environment'].get('COOKIE_SECURE')).lower()=='true', 'eNMEA2000 needs COOKIE_SECURE=true'
+assert int(s['app']['environment'].get('MAX_EVENTS') or 0)>0, 'eNMEA2000 needs MAX_EVENTS (a cap on stored history; the VM disk is shared)'
 " || exit 1
 fi
 echo "config OK"
