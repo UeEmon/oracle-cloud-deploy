@@ -12,6 +12,8 @@ services:
     environment:
       COOKIE_SECURE: "true"
       RECEIVER_AUTH: required
+      # Visitors may look without signing in; they see only receivers registered as simulated (owner, 2027-01-01).
+      PUBLIC_VIEW: "on"
     networks:
       default:
       edge:
