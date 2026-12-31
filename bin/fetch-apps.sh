@@ -25,6 +25,8 @@ fetch ai-requirements-navigator https://github.com/UeEmon/ai-requirements-naviga
 fetch BACCHUS-SYSTEM https://github.com/UeEmon/BACCHUS-SYSTEM.git "${BACCHUS_REF:-main}"
 # CAVOK is built here from its source.
 fetch OpenWeather https://github.com/UeEmon/OpenWeather.git "${OPENWEATHER_REF:-main}"
+# eNMEA2000 (NMEA Observatory), built here from its source.
+fetch eNMEA2000 https://github.com/UeEmon/eNMEA2000.git "${ENMEA_REF:-main}"
 # 要件ナビ's compose reads env_file .env in its own folder.
 ln -sf ../../../../env/arn.env apps/ai-requirements-navigator/deploy/docker/.env
 bin/init-secrets.sh

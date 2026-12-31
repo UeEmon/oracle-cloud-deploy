@@ -41,4 +41,15 @@ for svc in nine-gage nine-gage-staging; do
 	gone=$(printf '%s' "$config" | python3 -c "import json,sys;print(1 if '$svc' in json.load(sys.stdin)['services'] else 0)")
 	[ "$gone" = 0 ] || { echo "$svc does not run on this VM (removed 2026-11-16)" >&2; exit 1; }
 done
+# eNMEA2000 (its own project): only Caddy may reach it, and its login cookie must be HTTPS-only.
+if [ -f apps/eNMEA2000/compose.yaml ]; then
+	enmea=$(docker compose -p enmea --env-file env/enmea.env -f apps/eNMEA2000/compose.yaml -f overrides/enmea.yaml config --format json)
+	printf '%s' "$enmea" | python3 -c "
+import json,sys
+s=json.load(sys.stdin)['services']
+bad=[n for n in ('app','db') if s.get(n,{}).get('ports')]
+assert not bad, 'eNMEA2000 must not publish ports: %s' % bad
+assert str(s['app']['environment'].get('COOKIE_SECURE')).lower()=='true', 'eNMEA2000 needs COOKIE_SECURE=true'
+" || exit 1
+fi
 echo "config OK"
