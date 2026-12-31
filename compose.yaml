@@ -53,6 +53,8 @@ services:
 
   https-proxy:
     image: caddy:2.8.4
+    # edge: shared with the eNMEA2000 project (overrides/enmea.yaml) so Caddy can reach its web screen.
+    networks: [default, edge]
     ports:
       - "80:80"
       - "443:443"
@@ -60,13 +62,14 @@ services:
     environment:
       CHUCK_DOMAIN: "${CHUCK_DOMAIN:?set CHUCK_DOMAIN in .env}"
       CAVOK_DOMAIN: "${CAVOK_DOMAIN:-cavok.ueemon.com}"
+      ENMEA_DOMAIN: "${ENMEA_DOMAIN:-enmea.ueemon.com}"
       CHUCK_USER: "${CHUCK_USER:?set CHUCK_USER in .env}"
       CHUCK_PASSWORD_HASH: "${CHUCK_PASSWORD_HASH:?set CHUCK_PASSWORD_HASH in .env}"
       CHUCK_ADMIN_SECRET: "${CHUCK_ADMIN_SECRET:?set CHUCK_ADMIN_SECRET in .env}"
       ARN_DOMAIN: "${ARN_DOMAIN:?set ARN_DOMAIN in .env}"
       ARN_UPSTREAM: arn-app:8787
-      NO_PROXY: cavok,hf-propagation,position-gateway,public-data,gateway-simulator,arn-app,bacchus,localhost,127.0.0.1
-      no_proxy: cavok,hf-propagation,position-gateway,public-data,gateway-simulator,arn-app,bacchus,localhost,127.0.0.1
+      NO_PROXY: cavok,enmea-web,hf-propagation,position-gateway,public-data,gateway-simulator,arn-app,bacchus,localhost,127.0.0.1
+      no_proxy: cavok,enmea-web,hf-propagation,position-gateway,public-data,gateway-simulator,arn-app,bacchus,localhost,127.0.0.1
     volumes:
       # The directory, not the file: git pull replaces the Caddyfile with a new inode, which a
       # single-file bind mount never sees, so the reload in bin/up.sh would keep the old config.
@@ -82,6 +85,12 @@ services:
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
+
+networks:
+  # Created by bin/up.sh before this project starts; the eNMEA2000 project joins it too.
+  edge:
+    external: true
+    name: edge
 
 volumes:
   briefing-data:

@@ -14,6 +14,11 @@ if [ ! -f env/bacchus.env ]; then
 		"$(openssl rand -hex 24)" "$(openssl rand -hex 24)" "$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n')" > env/bacchus.env
 	echo "created env/bacchus.env"
 fi
+if [ ! -f env/enmea.env ]; then
+	# eNMEA2000: APP_TOKEN signs in as administrator on its login screen; the database password stays inside the VM.
+	printf 'APP_TOKEN=%s\nPOSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 24)" > env/enmea.env
+	echo "created env/enmea.env"
+fi
 if [ ! -f env/cavok.env ]; then
 	# CAVOK's AI. Everybody sets their own keys on its settings screen; these are only for the first administrator. Without a key the documents
 	# hold the charts, reports, rules and reference passages only, and the videos have subtitles only.
