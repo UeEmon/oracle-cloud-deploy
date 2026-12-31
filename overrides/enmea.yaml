@@ -12,6 +12,11 @@ services:
     environment:
       COOKIE_SECURE: "true"
       RECEIVER_AUTH: required
+      # Upper limits on stored history, so the 32 GB free on this VM is never at risk (owner, 2027-01-01).
+      # About 1 KB per event: 3,000,000 events is about 3 GB, about 12 days at today's rate, a safety net beyond the 24 hours (about 10,000 an hour).
+      # The period stays 24 hours: the page cannot set more (owner, 2027-01-01).
+      RETENTION_MAX_HOURS: "24"
+      MAX_EVENTS: "3000000"
       # Visitors may look without signing in; they see only receivers registered as simulated (owner, 2027-01-01).
       PUBLIC_VIEW: "on"
     networks:
