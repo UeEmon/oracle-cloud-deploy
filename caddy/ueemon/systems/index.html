@@ -75,6 +75,8 @@ h3{font-family:Outfit,'Zen Kaku Gothic New',sans-serif;font-size:clamp(34px,4.4v
 .flow li:not(:last-child)::after{content:'';position:absolute;left:10px;top:24px;bottom:-8px;width:2px;background:var(--red)}
 .flow li:last-child{padding-bottom:0}
 .more{margin-top:26px}
+.txt{display:inline-block;padding:12px 14px;color:#fff}
+.txt:hover{color:var(--gold)}
 .card .btn:hover{background:#fff;color:var(--ink)}
 
 .talk{background:var(--red);color:#fff}
@@ -188,7 +190,8 @@ nav a:not(.btn){display:none}
 <h3>eNMEA</h3>
 <p class="one">船と航空機の動きを、地図の上に</p>
 <ol class="flow"><li>船舶のAISと、航空機のADS-Bのデータを受け取る</li><li>内容を解析して保存する</li><li>地図の上にライブで表示する</li><li>付属のシミュレータで、模擬データを流して試せる</li></ol>
-<p class="more"><a class="btn" href="https://github.com/UeEmon/eNMEA2000">GitHubで見る</a></p>
+<p class="more"><a class="btn" href="https://enmea.ueemon.com/">eNMEAを開く</a> <a class="txt" href="https://github.com/UeEmon/eNMEA2000">GitHubで見る</a></p>
+<p class="fine">表示しているのは模擬データで、実際の船や航空機の動きではありません。閲覧にはアカウントが必要です。ご希望の方はお問い合わせください。</p>
 </article>
 <article class="card">
 <p class="kind"><img src="/daruma-2.svg" alt="">SELCALの方式にもとづく航空機呼び出し</p>
