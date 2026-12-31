@@ -1,12 +1,17 @@
 # eNMEA2000 runs as its own compose project (-p enmea), because its services are also called app and db.
-# Only Caddy reaches the web screen, through the shared edge network. Nothing else is published:
-# the NMEA inputs (10110/10111/10115), the raw outputs and DDS stay inside the VM until the owner opens them,
-# and 10120 on the VM is already CHUCK's position gateway.
+# Only Caddy reaches the web screen, through the shared edge network.
+# The receivers stay on the Intel Mac at home (owner, 2027-01-01). They send over an SSH tunnel to the VM's
+# 127.0.0.1:10111 (NMEA, $PADSB) and 127.0.0.1:10115 (ADS-B AVR), so nothing is opened to the internet,
+# and only registered receivers are accepted (RECEIVER_AUTH=required, no UDP).
+# 10120 on the VM is CHUCK's position gateway; the raw outputs and DDS are not published.
 services:
   app:
-    ports: !reset []
+    ports: !override
+      - "127.0.0.1:10111:10111/tcp"
+      - "127.0.0.1:10115:10115/tcp"
     environment:
       COOKIE_SECURE: "true"
+      RECEIVER_AUTH: required
     networks:
       default:
       edge:

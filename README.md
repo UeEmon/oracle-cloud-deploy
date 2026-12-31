@@ -12,7 +12,7 @@ Oracle Cloud（東京リージョン、A1は無料枠内）のVM 1台で、複�
 | 要件ナビ | UeEmon/ai-requirements-navigator | `https://arn.ueemon.com`（前の `https://arn.<IP>.sslip.io` は転送） | 要件ナビ自身のログイン（`AUTH_MODE=local`） |
 | BACCHUS-SYSTEM | UeEmon/BACCHUS-SYSTEM | `https://bacchus.chuck.ueemon.com` | 個人用はなし（ブラウザ内に保存）。共用は `env/bacchus.env` の `BACCHUS_USERS` のトークン |
 | CAVOK（航空気象ブリーフィングとAIへの質問） | UeEmon/OpenWeather | `https://cavok.ueemon.com`（`https://weather.chuck.ueemon.com` でも開く。前の `https://weather.<IP>.sslip.io` は転送） | CAVOKの利用者ごとのログイン。最初の管理者を登録する `/setup` だけ、Caddyのパスワード（CHUCK管理サイトと同じ） |
-| eNMEA2000（NMEA Observatory。AIS・ADS-Bの受信表示） | UeEmon/eNMEA2000 | `https://enmea.ueemon.com`（`ENMEA_DOMAIN`） | eNMEA2000自身のログイン（`env/enmea.env` の `APP_TOKEN`） |
+| eNMEA2000（NMEA Observatory。AIS・ADS-Bの受信表示） | UeEmon/eNMEA2000 | `https://enmea.ueemon.com`（`ENMEA_DOMAIN`） | eNMEA2000自身のログイン（`env/enmea.env` の `APP_TOKEN`）。受信部は自宅のIntel MacからSSHトンネルでVMの127.0.0.1:10111／10115へ送る |
 | UeEmon systems のトップページとシステム紹介 | このリポジトリの `caddy/ueemon/`（静的ファイル。コンテナなし） | `https://www.ueemon.com`、`https://www.ueemon.com/systems/`（`ueemon.com` は転送） | なし |
 | Nine-Gage（Nゲージのレイアウト設計）・ステージング・ペーパークラフトジェネレーター（公開は「紙で作ろう」ページだけ）・共有サイト「みんなのレイアウト」 | UeEmon/Nine-Gage-Systems、UeEmon/ai-paper-modelar | 専用VM `ninegage-1`（[ninegage/README.md](ninegage/README.md)） | Nine-Gage自身のログイン |
 

@@ -30,7 +30,7 @@
 - 2026-12-26、所有者の指示で、CAVOKの登録確認・パスワード再設定のメールを `noreply@ueemon.com` から送る。Nine-Gageは `noreply@senrolab.com` のまま（docs/CAVOK.md の「メール」）。
 - 2026-12-26、所有者の指示で、要件ナビを `arn.ueemon.com` へ移す。DNS（Aレコード: `arn` → `chuck-1` 168.110.7.225、DNSのみ）を設定し、`.env` の `ARN_DOMAIN` を `arn.ueemon.com` に、`env/arn.env` の `PUBLIC_URL` を `https://arn.ueemon.com` にした。古い `arn.168-110-7-225.sslip.io` は新しい名前へ転送する（`caddy/Caddyfile` の最後）。要件ナビには Google などの OAuth の設定がないので、戻り先URLの登録し直しは不要。
 - 2026-12-29、所有者の指示で、UeEmon systems のトップページを `https://www.ueemon.com` に置く（`caddy/ueemon/` の静的ファイル）。`ueemon.com` は www へ転送する。DNSのAレコード（`www`・`@` → `chuck-1` 168.110.7.225、DNSのみ）を足してからマージする。お問い合わせ先は `contact@ueemon.com`。受信は Cloudflare Email Routing で転送する（MX 3件とDKIMは Cloudflare が管理。SPFはCAVOKの送信と共用の1行）。
-- 2027-01-01、所有者の依頼「eNMEAをueemon.comで動かす」で、eNMEA2000（本体とDBだけ）を別プロジェクト（`-p enmea`）でこのVMに戻し、`https://enmea.ueemon.com` に置く。Caddyとは `edge` ネットワークでつなぐ。NMEAの受信・生データの送出・DDSのポートは外にもVM内にも公開しない（10120はCHUCKが使用中）。DNSのAレコード `enmea` → 168.110.7.225（DNSのみ）は所有者がCloudflareで作る（Mac の Cloudflare トークンは senrolab.com だけ）。
+- 2027-01-01、所有者の依頼「eNMEAをueemon.comで動かす」で、eNMEA2000（本体とDBだけ）を別プロジェクト（`-p enmea`）でこのVMに戻し、`https://enmea.ueemon.com` に置く。Caddyとは `edge` ネットワークでつなぐ。受信部は所有者の自宅のIntel Macに残し、そこからSSHトンネルでVMの127.0.0.1:10111（NMEA・$PADSB）と127.0.0.1:10115（ADS-BのAVR）へ送る（所有者の指示）。インターネットには新しいポートを開けず、登録した受信部だけを受け付ける（`RECEIVER_AUTH=required`、UDPは受けない）。トンネル用の鍵はVMの `authorized_keys` に転送先をこの2つに限って登録する。生データの送出とDDSのポートは公開しない（10120はCHUCKが使用中）。DNSのAレコード `enmea` → 168.110.7.225（DNSのみ）は所有者がCloudflareで作る（Mac の Cloudflare トークンは senrolab.com だけ）。
 - 当面は1 OCPU・6GBで作り、空きが出たら2 OCPU・12GBに戻す（所有者の指示）。
 - 検証が終わったら、確認なしで後片付けまで自動で行う（既存の資源には触れない）。所有者の指示。
 - パスワード、ハッシュ以外の鍵、`.env` 類はリポジトリに入れない。このリポジトリは公開。
