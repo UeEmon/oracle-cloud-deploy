@@ -32,6 +32,7 @@
 - 2026-12-29、所有者の指示で、UeEmon systems のトップページを `https://www.ueemon.com` に置く（`caddy/ueemon/` の静的ファイル）。`ueemon.com` は www へ転送する。DNSのAレコード（`www`・`@` → `chuck-1` 168.110.7.225、DNSのみ）を足してからマージする。お問い合わせ先は `contact@ueemon.com`。受信は Cloudflare Email Routing で転送する（MX 3件とDKIMは Cloudflare が管理。SPFはCAVOKの送信と共用の1行）。
 - 2027-01-01、所有者の依頼「eNMEAをueemon.comで動かす」で、eNMEA2000（本体とDBだけ）を別プロジェクト（`-p enmea`）でこのVMに戻し、`https://enmea.ueemon.com` に置く。Caddyとは `edge` ネットワークでつなぐ。受信部は所有者の自宅のIntel Macに残し、そこからSSHトンネルでVMの127.0.0.1:10111（NMEA・$PADSB）と127.0.0.1:10115（ADS-BのAVR）へ送る（所有者の指示）。インターネットには新しいポートを開けず、登録した受信部だけを受け付ける（`RECEIVER_AUTH=required`、UDPは受けない）。トンネル用の鍵はVMの `authorized_keys` に転送先をこの2つに限って登録する。生データの送出とDDSのポートは公開しない（10120はCHUCKが使用中）。保存データには上限を設ける（所有者の指示）：保存期間は24時間のまま、画面でも24時間より長くできない（`RETENTION_MAX_HOURS=24`）、件数は最大300万件（`MAX_EVENTS`、約3GB）。DNSのAレコード `enmea` → 168.110.7.225（DNSのみ）は所有者がCloudflareで作る（Mac の Cloudflare トークンは senrolab.com だけ）。
 - 2027-01-01、所有者の指示で、eNMEA2000をログインなしで見られるようにする（`PUBLIC_VIEW=on`）。見えるのは「模擬」で登録した受信部のデータだけで、出力・監視リスト・管理は今までどおりログインが要る。
+- 2027-01-01、所有者の指示「AIS情報はCloud上のeNMEA2000から受信する」で、eNMEA2000の受信原文の出力をVMの127.0.0.1:10130に出す（コンテナの10120。VMの10120はCHUCKが使用中）。認証がないのでインターネットには開けず、SIN-ORCASの動くMacからSSHトンネルで読む。トンネル用の鍵は受信部とは別に作り、VMの `authorized_keys` に `restrict,port-forwarding,permitopen="127.0.0.1:10130",command="/bin/false"` を付けて登録する（つなげる先はこのポートだけで、コマンドは実行できない）。
 - 当面は1 OCPU・6GBで作り、空きが出たら2 OCPU・12GBに戻す（所有者の指示）。
 - 検証が終わったら、確認なしで後片付けまで自動で行う（既存の資源には触れない）。所有者の指示。
 - パスワード、ハッシュ以外の鍵、`.env` 類はリポジトリに入れない。このリポジトリは公開。

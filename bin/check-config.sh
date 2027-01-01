@@ -41,8 +41,8 @@ for svc in nine-gage nine-gage-staging; do
 	gone=$(printf '%s' "$config" | python3 -c "import json,sys;print(1 if '$svc' in json.load(sys.stdin)['services'] else 0)")
 	[ "$gone" = 0 ] || { echo "$svc does not run on this VM (removed 2026-11-16)" >&2; exit 1; }
 done
-# eNMEA2000 (its own project): only Caddy reaches the screen, the receivers come in on the VM's loopback only
-# (SSH tunnel from home) and must be registered, and its login cookie must be HTTPS-only.
+# eNMEA2000 (its own project): only Caddy reaches the screen, the receivers come in and the raw output goes out
+# on the VM's loopback only (SSH tunnels from home), receivers must be registered, and its login cookie must be HTTPS-only.
 if [ -f apps/eNMEA2000/compose.yaml ]; then
 	enmea=$(docker compose -p enmea --env-file env/enmea.env -f apps/eNMEA2000/compose.yaml -f overrides/enmea.yaml config --format json)
 	printf '%s' "$enmea" | python3 -c "
@@ -50,7 +50,7 @@ import json,sys
 s=json.load(sys.stdin)['services']
 assert not s['db'].get('ports'), 'eNMEA2000 db must not publish ports'
 ports=sorted((p.get('host_ip'), str(p.get('published')), p.get('protocol','tcp')) for p in s['app'].get('ports') or [])
-assert ports==[('127.0.0.1','10111','tcp'),('127.0.0.1','10115','tcp')], 'eNMEA2000 may publish only 127.0.0.1:10111 and :10115 (the receivers come in by SSH tunnel): %s' % ports
+assert ports==[('127.0.0.1','10111','tcp'),('127.0.0.1','10115','tcp'),('127.0.0.1','10130','tcp')], 'eNMEA2000 may publish only 127.0.0.1:10111, :10115 (receivers) and :10130 (raw output), all reached by SSH tunnel: %s' % ports
 assert s['app']['environment'].get('RECEIVER_AUTH')=='required', 'eNMEA2000 needs RECEIVER_AUTH=required'
 assert str(s['app']['environment'].get('COOKIE_SECURE')).lower()=='true', 'eNMEA2000 needs COOKIE_SECURE=true'
 assert int(s['app']['environment'].get('MAX_EVENTS') or 0)>0, 'eNMEA2000 needs MAX_EVENTS (a cap on stored history; the VM disk is shared)'
