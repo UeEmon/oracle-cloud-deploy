@@ -3,12 +3,14 @@
 # The receivers stay on the Intel Mac at home (owner, 2027-01-01). They send over an SSH tunnel to the VM's
 # 127.0.0.1:10111 (NMEA, $PADSB) and 127.0.0.1:10115 (ADS-B AVR), so nothing is opened to the internet,
 # and only registered receivers are accepted (RECEIVER_AUTH=required, no UDP).
-# 10120 on the VM is CHUCK's position gateway; the raw outputs and DDS are not published.
+# The raw output (received sentences as is, no login) is on 127.0.0.1:10130 only: SIN-ORCAS on the owner's Mac reads AIS
+# from it over its own SSH tunnel (owner, 2027-01-01). 10120 on the VM is CHUCK's position gateway. AVR output and DDS are not published.
 services:
   app:
     ports: !override
       - "127.0.0.1:10111:10111/tcp"
       - "127.0.0.1:10115:10115/tcp"
+      - "127.0.0.1:10130:10120/tcp"
     environment:
       COOKIE_SECURE: "true"
       RECEIVER_AUTH: required
