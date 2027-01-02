@@ -1,0 +1,36 @@
+# eNMEA2000's simulated ADS-B path on this VM (-p enmea-adsb, with apps/eNMEA2000/adsb/compose.yaml) (owner, 2027-01-02):
+# simulator -> transmit emulator (PPM I/Q, 2 Msps, stays inside Docker) -> receiver -> the eNMEA2000 app.
+# See overrides/enmea-ais.yaml. Settings pages on the VM's loopback only: 8091 (simulator), 18185 (transmit
+# emulator), 18186 (receiver). 30010 takes $PADSB aircraft from other programs (SIN-ORCAS) by SSH tunnel only.
+services:
+  simulator:
+    ports: !override
+      - "127.0.0.1:8091:8091/tcp"
+      - "127.0.0.1:30010:30010/tcp"
+    cpus: 0.3
+    mem_limit: 256m
+  tx:
+    ports: !override
+      - "127.0.0.1:18185:8080/tcp"
+    cpus: 0.6
+    mem_limit: 512m
+  receiver:
+    cpus: 0.6
+    mem_limit: 512m
+  receiver-router:
+    environment:
+      ENMEA_TARGET: enmea-app-1:10111
+      ENMEA_AVR_TARGET: enmea-app-1:10115
+      RECEIVER_HELLO_TARGETS: enmea-app-1:10111,enmea-app-1:10115
+    networks: [default, enmea]
+    cpus: 0.6
+    mem_limit: 512m
+  receiver-web:
+    ports: !override
+      - "127.0.0.1:18186:80/tcp"
+    cpus: 0.1
+    mem_limit: 64m
+networks:
+  enmea:
+    external: true
+    name: enmea_default

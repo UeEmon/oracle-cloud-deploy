@@ -1,0 +1,39 @@
+# eNMEA2000's simulated AIS path on this VM (-p enmea-ais, with apps/eNMEA2000/ais/compose.yaml) (owner, 2027-01-02):
+# simulator -> transmit emulator (GMSK I/Q, stays inside Docker) -> receiver (AIS-catcher) -> the eNMEA2000 app.
+# The I/Q never leaves the VM (the ADS-B one alone would be 10 TB a month). The Intel Mac at home keeps its own
+# receivers for a real antenna, sending through its SSH tunnel as before.
+# No port is published except the settings pages, on the VM's loopback (no login on the simulator's page):
+# ssh -L 8090:127.0.0.1:8090 -L 18182:127.0.0.1:18182 -L 18183:127.0.0.1:18183.
+# CPU is capped so CHUCK and the other sites keep their share.
+services:
+  simulator:
+    ports: !override
+      - "127.0.0.1:8090:8090/tcp"
+    environment:
+      NMEA_TARGET_HOST: tx
+      NMEA_TARGET_PORT: "10113"
+    cpus: 0.3
+    mem_limit: 512m
+  tx:
+    ports: !override
+      - "127.0.0.1:18183:80/tcp"
+    cpus: 0.5
+    mem_limit: 512m
+  receiver:
+    cpus: 0.5
+    mem_limit: 512m
+  receiver-router:
+    environment:
+      RECEIVER_HELLO_TARGETS: enmea-app-1:10111
+    networks: [default, enmea]
+    cpus: 0.3
+    mem_limit: 256m
+  receiver-web:
+    ports: !override
+      - "127.0.0.1:18182:80/tcp"
+    cpus: 0.1
+    mem_limit: 64m
+networks:
+  enmea:
+    external: true
+    name: enmea_default
