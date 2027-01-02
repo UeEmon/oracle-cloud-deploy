@@ -55,15 +55,18 @@ assert s['app']['environment'].get('RECEIVER_AUTH')=='required', 'eNMEA2000 need
 assert str(s['app']['environment'].get('COOKIE_SECURE')).lower()=='true', 'eNMEA2000 needs COOKIE_SECURE=true'
 assert int(s['app']['environment'].get('MAX_EVENTS') or 0)>0, 'eNMEA2000 needs MAX_EVENTS (a cap on stored history; the VM disk is shared)'
 " || exit 1
-	# Its simulators: loopback ports only (the settings pages have no login) and capped CPU.
-	docker compose -f overrides/enmea-sim.yaml config --format json | python3 -c "
+	# Its simulated paths: settings pages on loopback only, nothing else published, and capped CPU.
+	[ -f env/enmea-sim.env ] || printf 'AIS_TX_TOKEN=x\nAIS_RECEIVER_TOKEN=x\nADSB_TX_TOKEN=x\nADSB_RECEIVER_TOKEN=x\n' > /tmp/enmea-sim-check.env
+	simenv=env/enmea-sim.env; [ -f "$simenv" ] || simenv=/tmp/enmea-sim-check.env
+	for chain in ais adsb; do
+		docker compose -p enmea-$chain --env-file "$simenv" -f apps/eNMEA2000/$chain/compose.yaml -f overrides/enmea-$chain.yaml config --format json | python3 -c "
 import json,sys
 s=json.load(sys.stdin)['services']
-a=s['ais-simulator']
-assert a.get('network_mode')=='host' and '127.0.0.1' in a['command'] and not a.get('ports'), 'the AIS simulator must listen on 127.0.0.1 only'
-ports=sorted((p.get('host_ip'), str(p.get('published'))) for p in s['adsb-simulator'].get('ports') or [])
-assert all(h=='127.0.0.1' for h,_ in ports), 'the ADS-B simulator may publish on 127.0.0.1 only: %s' % ports
-assert all(float(v.get('cpus') or 0)>0 for v in s.values()), 'the simulators need a CPU cap'
+for name,v in s.items():
+    for p in v.get('ports') or []:
+        assert p.get('host_ip')=='127.0.0.1' and p.get('protocol','tcp')=='tcp', '$chain %s may publish on 127.0.0.1 only: %s' % (name,p)
+    assert float(v.get('cpus') or 0)>0, '$chain %s needs a CPU cap' % name
 " || exit 1
+	done
 fi
 echo "config OK"
