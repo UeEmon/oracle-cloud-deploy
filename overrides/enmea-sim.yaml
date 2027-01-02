@@ -1,0 +1,59 @@
+# eNMEA2000's AIS and ADS-B simulators, its own compose project (-p enmea-sim) (owner, 2027-01-02).
+# Only the simulators run here. The simulated radio (transmit emulators) and the receivers stay on the Intel Mac
+# at home, which reaches these ports over its SSH tunnel (eNMEA2000 deploy/macos/install-tunnel.sh):
+#   AIS:   the simulator sends NMEA to 127.0.0.1:10113, the tunnel's remote forward to the Intel Mac's AIS transmit emulator.
+#   ADS-B: the Intel Mac's ADS-B transmit emulator reads AVR from 127.0.0.1:30002 through the tunnel.
+# Every port is on the VM's loopback. The settings pages (8090 AIS, 8091 ADS-B) have no login:
+# open them with ssh -L 8090:127.0.0.1:8090 -L 8091:127.0.0.1:8091.
+# CPU is capped so CHUCK and the other sites keep their share.
+name: enmea-sim
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+services:
+  ais-simulator:
+    build:
+      context: ../apps/eNMEA2000
+      dockerfile: ais/simulator/Dockerfile
+    image: enmea-ais-simulator:local
+    restart: unless-stopped
+    init: true
+    # Host network, so the simulator reaches the tunnel's listener on the VM's 127.0.0.1:10113.
+    network_mode: host
+    command: ["python", "-m", "uvicorn", "server:app", "--host", "127.0.0.1", "--port", "8090", "--workers", "1"]
+    environment:
+      NMEA_TARGET_HOST: 127.0.0.1
+      NMEA_TARGET_PORT: "10113"
+      NMEA_TARGET_PROTOCOL: tcp
+      NMEA_OUTPUT_FILE: /data/output.json
+    volumes:
+      - ais-sim-data:/data
+    cpus: 1.0
+    mem_limit: 1g
+    logging: *logging
+  adsb-simulator:
+    build: ../apps/eNMEA2000/adsb
+    image: enmea-adsb:local
+    restart: unless-stopped
+    init: true
+    command: ["python", "-m", "adsb.simulator", "--tcp", "30002", "--count", "20", "--lat", "35.5494",
+              "--lon", "139.7798", "--radius", "60", "--web", "8091", "--external-tcp", "30010",
+              "--state", "/data/fleet.json"]
+    ports:
+      - "127.0.0.1:30002:30002/tcp"
+      - "127.0.0.1:8091:8091/tcp"
+      # $PADSB aircraft from other programs (SIN-ORCAS), reached by SSH tunnel only.
+      - "127.0.0.1:30010:30010/tcp"
+    volumes:
+      - adsb-sim-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; [socket.create_connection(('127.0.0.1', p), 3).close() for p in (30002, 8091, 30010)]"]
+      interval: 15s
+      timeout: 3s
+      retries: 10
+    cpus: 0.5
+    mem_limit: 512m
+    logging: *logging
+volumes:
+  ais-sim-data:
+  adsb-sim-data:

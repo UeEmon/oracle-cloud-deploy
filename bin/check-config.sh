@@ -55,5 +55,15 @@ assert s['app']['environment'].get('RECEIVER_AUTH')=='required', 'eNMEA2000 need
 assert str(s['app']['environment'].get('COOKIE_SECURE')).lower()=='true', 'eNMEA2000 needs COOKIE_SECURE=true'
 assert int(s['app']['environment'].get('MAX_EVENTS') or 0)>0, 'eNMEA2000 needs MAX_EVENTS (a cap on stored history; the VM disk is shared)'
 " || exit 1
+	# Its simulators: loopback ports only (the settings pages have no login) and capped CPU.
+	docker compose -f overrides/enmea-sim.yaml config --format json | python3 -c "
+import json,sys
+s=json.load(sys.stdin)['services']
+a=s['ais-simulator']
+assert a.get('network_mode')=='host' and '127.0.0.1' in a['command'] and not a.get('ports'), 'the AIS simulator must listen on 127.0.0.1 only'
+ports=sorted((p.get('host_ip'), str(p.get('published'))) for p in s['adsb-simulator'].get('ports') or [])
+assert all(h=='127.0.0.1' for h,_ in ports), 'the ADS-B simulator may publish on 127.0.0.1 only: %s' % ports
+assert all(float(v.get('cpus') or 0)>0 for v in s.values()), 'the simulators need a CPU cap'
+" || exit 1
 fi
 echo "config OK"
