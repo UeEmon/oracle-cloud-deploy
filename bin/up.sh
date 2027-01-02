@@ -12,9 +12,14 @@ docker compose -p enmea --env-file env/enmea.env -f apps/eNMEA2000/compose.yaml 
 # Its AIS and ADS-B simulators (-p enmea-sim, overrides/enmea-sim.yaml); the Intel Mac turns their data into simulated radio.
 # The AIS simulator does not start sending by itself after a restart: start it with the settings saved on its page.
 if docker compose -f overrides/enmea-sim.yaml up -d --build --wait; then
-	docker compose -f overrides/enmea-sim.yaml exec -T ais-simulator python - emulator-start \
-		< apps/eNMEA2000/scripts/configure-sdr-chain.py >/dev/null \
-		|| echo "WARN: the AIS simulator did not start sending" >&2
+	# It listens on the VM's 127.0.0.1:8090 (host network), so ask it from here.
+	python3 -c "
+import json, urllib.request as u
+s = json.load(u.urlopen('http://127.0.0.1:8090/api/status', timeout=10))
+if not s['active']:
+    u.urlopen(u.Request('http://127.0.0.1:8090/api/start', data=json.dumps(s['config']).encode(),
+                        headers={'Content-Type': 'application/json'}), timeout=10)
+" || echo "WARN: the AIS simulator did not start sending" >&2
 else
 	echo "WARN: the eNMEA2000 simulators did not start" >&2
 fi
